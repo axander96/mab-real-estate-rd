@@ -22,6 +22,13 @@ export interface Property {
   amenities: string[];
   featured: boolean;
   reference: string;
+  advisorName?: string;
+  advisorWhatsapp?: string;
+  advisorEmail?: string;
+}
+
+export interface AdminProperty extends Property {
+  status: 'draft' | 'published';
 }
 
 export interface Advisor {

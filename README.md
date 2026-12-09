@@ -1,8 +1,8 @@
 # MAB REAL ESTATE RD
 
-Sitio web inmobiliario en React, TypeScript y Vite. El diseño usa la identidad azul y dorada indicada para MAB REAL ESTATE RD y prepara una experiencia pública responsive.
+Sitio inmobiliario en React, TypeScript y Vite, preparado para publicarse en Cloudflare Pages con Pages Functions, D1 y R2.
 
-## Ejecutar localmente
+## Desarrollo local
 
 Requiere Node.js 20 o posterior.
 
@@ -11,37 +11,40 @@ npm install
 npm run dev
 ```
 
-Para validar la compilación:
+El servidor Vite muestra contenido ficticio de ejemplo para revisar el diseño. Para probar Pages Functions y D1 localmente:
 
 ```bash
 npm run build
-npm run preview
+npm run db:migrate:local
+npx wrangler pages dev dist
 ```
 
-## Estado actual
-
-Durante el desarrollo local se muestran fichas de propiedades y cinco perfiles de asesores ficticios para revisar el catálogo, los perfiles, las amenidades, los filtros y las páginas individuales. Cada ficha de propiedad incluye una galería de cinco imágenes. El código de producción oculta todas estas fichas y perfiles; el catálogo quedará vacío hasta conectar una fuente de datos con inmuebles verificados y autorizados.
-
-El panel administrativo todavía no permite publicar inmuebles ni cargar imágenes: la publicación persistente requiere implementar el backend, autenticación y almacenamiento indicados abajo. Los formularios preparan un mensaje para WhatsApp y solo lo comparten si la persona confirma el envío en esa aplicación; el sitio no almacena solicitudes.
-
-El logotipo entregado por la clienta está integrado en la cabecera y configurado como favicon. Las imágenes decorativas se sirven desde Unsplash; el aviso y la política de cookies explican esta conexión externa. No hay analítica ni publicidad configuradas.
-
-Las páginas de privacidad, términos y cookies están disponibles desde el pie de página. Conviene revisar que reflejen las prácticas finales de tratamiento de datos antes de activar almacenamiento de solicitudes o nuevas herramientas.
+`npm run build` valida el frontend y el código TypeScript de Pages Functions. `npm run deploy:pages` compila y publica el contenido al proyecto Pages configurado.
 
 ## Panel administrativo
 
-`/admin` informa que el área privada requiere configuración de autenticación y permisos. No hay inicio de sesión ni conexión a un backend.
+`/admin` permite crear, editar, publicar y eliminar fichas de propiedades. Los borradores no aparecen en el sitio público. El formulario admite imágenes subidas a R2, galerías, amenidades, precio y datos de contacto del asesor asignado.
 
-## Configuración pendiente antes de producción
+Las rutas de escritura bajo `/api/admin/*` verifican el JWT firmado de Cloudflare Access; no confían únicamente en encabezados o en la protección visual del panel. En Cloudflare Access se debe crear una aplicación con políticas que permitan únicamente al equipo autorizado llegar a `/admin*` y `/api/admin/*`. El catálogo público solo devuelve inmuebles publicados.
 
-- Incorporar el logotipo y fotografías de propiedad con autorización.
-- Añadir inmuebles verificados y autorizados mediante el panel administrativo.
-- Implementar el API privado y autenticación con roles en Cloudflare Workers.
-- Configurar Cloudflare D1 para datos y R2 para imágenes, junto con migraciones y controles de acceso.
-- Conectar los formularios a un endpoint seguro y probar el manejo y almacenamiento de solicitudes.
-- Implementar reglas de validación, permisos, gestión de imágenes y auditoría en el servidor.
-- Confirmar que las políticas reflejen los procesos reales y obtener revisión legal local.
-- Añadir metadatos dinámicos por propiedad y generar sitemap/robots para contenido publicado.
-- Configurar variables de entorno y probar el despliegue en un entorno de staging.
+Las fotos de ejemplo y los perfiles ficticios se usan únicamente en desarrollo. En producción, el catálogo se alimenta desde D1 y comienza vacío; no hay inventario real cargado.
 
-No se han configurado credenciales, despliegue, DNS ni servicios de producción. El archivo `public/_redirects` habilita rutas de aplicación en una futura publicación de Cloudflare Pages.
+## Cloudflare
+
+La configuración de Pages Functions, el binding D1, el binding R2 y las migraciones están en `wrangler.jsonc`, `functions/` y `migrations/`.
+
+Antes de publicar:
+
+1. Habilitar R2 en el panel de Cloudflare y crear el bucket `mab-property-images`.
+2. Desde Cloudflare Dashboard, crear un proyecto Pages nuevo mediante **Import an existing Git repository** y conectar `axander96/mab-real-estate-rd`. No crear primero un proyecto Direct Upload: Cloudflare no permite convertirlo luego a Git integration. Usar `npm run build` como comando de compilación, `dist` como directorio de salida y `main` como rama de producción. Consulta la [guía de integración con GitHub](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/).
+3. Configurar la aplicación de Cloudflare Access para las rutas `/admin*` y `/api/admin/*`, restringida a los correos autorizados.
+4. En los ajustes de Pages, definir `CF_ACCESS_TEAM_DOMAIN` (por ejemplo, el dominio de equipo `*.cloudflareaccess.com`) y `CF_ACCESS_AUD` con el Audience Tag de la aplicación de Access.
+5. Aplicar el esquema en la base remota con `npm run db:migrate:remote` y publicar.
+
+Las variables de Access son de servidor y no deben llevar prefijo `VITE_`. La administración y publicación quedan bloqueadas hasta tener configurados Access y R2.
+
+## Consideraciones
+
+- Los formularios de contacto preparan un mensaje para correo o WhatsApp; el sitio no almacena solicitudes.
+- Las imágenes decorativas se sirven desde Unsplash. Revisar la política de cookies y privacidad antes de agregar analítica o almacenamiento de solicitudes.
+- No cargar datos ni fotografías de propiedades sin verificar su autorización.

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
 import { PropertySearch } from '../components/PropertySearch';
-import { advisors, properties } from '../data';
+import { useCatalog } from '../CatalogContext';
 import type { Property, SearchFilters } from '../types';
 
 function matches(property: Property, filters: SearchFilters) {
@@ -22,6 +22,7 @@ function matches(property: Property, filters: SearchFilters) {
 export function PropertiesPage() {
   const [params, setParams] = useSearchParams();
   const [sort, setSort] = useState('newest');
+  const { advisors, properties, error: catalogError, loading } = useCatalog();
   const advisorSlug = params.get('advisor') ?? '';
   const advisor = advisors.find((item) => item.slug === advisorSlug);
   const filters = useMemo<SearchFilters>(() => ({
@@ -67,6 +68,7 @@ export function PropertiesPage() {
       <section className="section catalog-section">
         <div className="container">
           <PropertySearch compact initial={filters} onSearch={search} />
+          {catalogError && <p className="catalog-error" role="alert">{catalogError}</p>}
           {advisor && <p className="advisor-filter-note">Propiedades publicadas por {advisor.name}</p>}
           {missingPriceCurrency && <p className="filter-feedback" role="status">Selecciona una moneda para aplicar un rango de precio; DOP y USD no se comparan entre sí.</p>}
           <div className="catalog-toolbar">
@@ -79,12 +81,14 @@ export function PropertiesPage() {
               </select>
             </label>
           </div>
-          {results.length ? (
+          {loading && !properties.length ? (
+            <div className="empty-state"><h2>Cargando propiedades</h2><p>Estamos consultando las publicaciones disponibles.</p></div>
+          ) : results.length ? (
             <div className="property-grid catalog-grid">
               {results.map((property) => <PropertyCard advisor={advisor} key={property.id} property={property} />)}
             </div>
           ) : (
-            <div className="empty-state"><SearchX size={34} /><h2>{properties.length ? 'No encontramos coincidencias' : 'Estamos actualizando el catálogo'}</h2><p>{properties.length ? 'Prueba con otros filtros o elimina algunos criterios de búsqueda.' : 'Contáctanos directamente y te ayudaremos a consultar la disponibilidad actual.'}</p>{properties.length ? <button className="button button-outline" onClick={() => search({ operation: '', type: '', location: '', currency: '', min: '', max: '', keyword: '' })} type="button">Limpiar búsqueda</button> : <a className="button button-primary" href="https://wa.me/18494050440?text=Hola%2C%20quisiera%20consultar%20por%20propiedades%20disponibles." rel="noreferrer" target="_blank">Consultar por WhatsApp</a>}</div>
+            <div className="empty-state"><SearchX size={34} /><h2>{properties.length ? 'No encontramos coincidencias' : catalogError ? 'No se pudo cargar el catálogo' : 'Estamos actualizando el catálogo'}</h2><p>{properties.length ? 'Prueba con otros filtros o elimina algunos criterios de búsqueda.' : catalogError ? 'Inténtalo de nuevo más tarde o contáctanos directamente.' : 'Contáctanos directamente y te ayudaremos a consultar la disponibilidad actual.'}</p>{properties.length ? <button className="button button-outline" onClick={() => search({ operation: '', type: '', location: '', currency: '', min: '', max: '', keyword: '' })} type="button">Limpiar búsqueda</button> : <a className="button button-primary" href="https://wa.me/18494050440?text=Hola%2C%20quisiera%20consultar%20por%20propiedades%20disponibles." rel="noreferrer" target="_blank">Consultar por WhatsApp</a>}</div>
           )}
         </div>
       </section>

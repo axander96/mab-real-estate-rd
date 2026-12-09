@@ -5,7 +5,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdvisorCard } from '../components/AdvisorCard';
-import { advisors, company, photoSet, services, whatsappUrl } from '../data';
+import { company, photoSet, services, whatsappUrl } from '../data';
+import { useCatalog } from '../CatalogContext';
 
 function PageIntro({ label, title, emphasis, description }: { label: string; title: string; emphasis: string; description: string }) {
   return (
@@ -100,6 +101,7 @@ export function AboutPage() {
 }
 
 export function AdvisorsPage() {
+  const { advisors } = useCatalog();
   return (
     <>
       <PageIntro label="Asesores" title="Atención personal," emphasis="a tu manera" description="Conoce al equipo que puede acompañarte en cada etapa de tu proceso inmobiliario." />

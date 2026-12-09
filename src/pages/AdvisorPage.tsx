@@ -1,11 +1,13 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
-import { advisors, company, properties, whatsappUrl } from '../data';
+import { company, whatsappUrl } from '../data';
+import { useCatalog } from '../CatalogContext';
 import type { Property } from '../types';
 
 export function AdvisorPage() {
   const { slug } = useParams();
+  const { advisors, properties } = useCatalog();
   const advisor = advisors.find((item) => item.slug === slug);
 
   if (!advisor) {

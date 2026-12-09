@@ -5,7 +5,8 @@ import {
 } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
-import { advisors, company, formatPrice, properties, whatsappUrl } from '../data';
+import { company, formatPrice, whatsappUrl } from '../data';
+import { useCatalog } from '../CatalogContext';
 import type { Advisor, Property } from '../types';
 
 function Gallery({ property }: { property: Property }) {
@@ -87,10 +88,10 @@ function InquiryForm({ property, advisor }: { property: Property; advisor?: Advi
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
-    const recipient = advisor?.email ?? company.email;
+    const recipient = advisor?.email ?? property.advisorEmail ?? company.email;
     const subject = `Consulta por ${property.title} (${property.reference})`;
     const body = [
-      `Hola, ${advisor?.name ?? company.name}.`,
+      `Hola, ${advisor?.name ?? property.advisorName ?? company.name}.`,
       `Me interesa la propiedad ${property.title}.`,
       `Código de propiedad: ${property.reference}.`,
       `Mi nombre es ${values.get('name')}.`,
@@ -120,6 +121,7 @@ function InquiryForm({ property, advisor }: { property: Property; advisor?: Advi
 export function PropertyPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
+  const { advisors, properties, loading, error: catalogError } = useCatalog();
   const property = properties.find((item) => item.slug === slug);
   const [shareMessage, setShareMessage] = useState('');
   const requestedAdvisor = advisors.find((item) => item.slug === searchParams.get('advisor'));
@@ -127,13 +129,19 @@ export function PropertyPage() {
     ? requestedAdvisor
     : advisors.find((item) => item.recentPropertySlugs.includes(property?.slug ?? ''));
 
+  if (!property && loading) {
+    return <section className="section"><div className="container empty-state"><h1>Cargando propiedad</h1><p>Estamos consultando los detalles disponibles.</p></div></section>;
+  }
+
   if (!property) {
-    return <section className="section"><div className="container empty-state"><h1>Propiedad no encontrada</h1><p>Puede que el enlace no sea válido.</p><Link className="button button-outline" to="/propiedades"><ArrowLeft size={16} /> Volver al catálogo</Link></div></section>;
+    return <section className="section"><div className="container empty-state"><h1>{catalogError ? 'No se pudo cargar la propiedad' : 'Propiedad no encontrada'}</h1><p>{catalogError ?? 'Puede que el enlace no sea válido.'}</p><Link className="button button-outline" to="/propiedades"><ArrowLeft size={16} /> Volver al catálogo</Link></div></section>;
   }
 
   const related = properties.filter((item) => item.id !== property.id && (item.type === property.type || item.operation === property.operation));
-  const whatsappMessage = `Hola, ${advisor?.name ?? company.name}. Me interesa ${property.title} (${property.reference}).`;
-  const advisorWhatsappUrl = whatsappUrl(whatsappMessage, advisor?.whatsapp);
+  const advisorName = advisor?.name ?? property.advisorName ?? company.name;
+  const advisorWhatsapp = advisor?.whatsapp ?? property.advisorWhatsapp;
+  const whatsappMessage = `Hola, ${advisorName}. Me interesa ${property.title} (${property.reference}).`;
+  const advisorWhatsappUrl = whatsappUrl(whatsappMessage, advisorWhatsapp);
 
   const share = async () => {
     const url = window.location.href;
@@ -195,28 +203,28 @@ export function PropertyPage() {
             </div>
           </div>
           <aside className="detail-aside">
-            {advisor ? (
+            {advisor || property.advisorName ? (
               <section className="property-advisor-card">
                 <div className="property-advisor-header">
-                  <img alt={`Retrato de ${advisor.name}`} src={advisor.image} />
+                  {advisor?.image && <img alt={`Retrato de ${advisor.name}`} src={advisor.image} />}
                   <div>
                     <span className="property-advisor-label">Asesor responsable</span>
-                    <strong>{advisor.name}</strong>
-                    <span className="property-advisor-role">{advisor.role}</span>
-                    <Link to={`/asesores/${advisor.slug}`}>Ver perfil</Link>
+                    <strong>{advisorName}</strong>
+                    {advisor?.role && <span className="property-advisor-role">{advisor.role}</span>}
+                    {advisor && <Link to={`/asesores/${advisor.slug}`}>Ver perfil</Link>}
                   </div>
                 </div>
                 <div className="property-advisor-divider" />
                 <h3>¿Te interesa este inmueble?</h3>
                 <p>Contacta directamente al asesor que gestiona esta propiedad.</p>
                 <div className="property-agent-actions">
-                  <a className="property-agent-action property-agent-whatsapp" href={whatsappUrl(`Hola, quisiera hablar con ${advisor.name} sobre ${property.title} (${property.reference}).`, advisor.whatsapp)} rel="noreferrer" target="_blank">
+                  <a className="property-agent-action property-agent-whatsapp" href={whatsappUrl(`Hola, quisiera hablar con ${advisorName} sobre ${property.title} (${property.reference}).`, advisorWhatsapp)} rel="noreferrer" target="_blank">
                     WhatsApp
                   </a>
-                  <a className="property-agent-action property-agent-call" href={`tel:+${company.whatsapp}`}>
+                  <a className="property-agent-action property-agent-call" href={`tel:+${(advisorWhatsapp ?? company.whatsapp).replace(/\D/g, '')}`}>
                     <CallIcon /> Llamar
                   </a>
-                  <a className="property-agent-action property-agent-email" href={`mailto:${advisor.email ?? company.email}?subject=${encodeURIComponent(`Consulta sobre ${property.title} (${property.reference}) para ${advisor.name}`)}`}>
+                  <a className="property-agent-action property-agent-email" href={`mailto:${advisor?.email ?? property.advisorEmail ?? company.email}?subject=${encodeURIComponent(`Consulta sobre ${property.title} (${property.reference}) para ${advisorName}`)}`}>
                     <MailIcon /> Correo
                   </a>
                 </div>
@@ -235,12 +243,12 @@ export function PropertyPage() {
 
       {related.length > 0 && <section className="section related-section"><div className="container"><div className="section-heading"><div><span className="eyebrow">Sigue explorando</span><h2>Más propiedades <em>para descubrir</em></h2></div><Link className="inline-link" to="/propiedades">Ver catálogo <ArrowRight size={16} /></Link></div><div className="property-grid">{related.slice(0, 3).map((item) => <PropertyCard key={item.id} property={item} />)}</div></div></section>}
       <a
-        aria-label={`Contactar por WhatsApp con ${advisor?.name ?? company.name} sobre ${property.title}`}
+        aria-label={`Contactar por WhatsApp con ${advisorName} sobre ${property.title}`}
         className="property-whatsapp-float"
         href={advisorWhatsappUrl}
         rel="noreferrer"
         target="_blank"
-        title={`WhatsApp: ${advisor?.name ?? company.name}`}
+        title={`WhatsApp: ${advisorName}`}
       >
         <svg aria-hidden="true" fill="currentColor" height="27" viewBox="0 0 24 24" width="27">
           <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.198-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.875 1.213 3.074c.149.198 2.095 3.2 5.077 4.487.709.306 1.262.489 1.693.626.711.226 1.358.194 1.87.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.44-9.887 9.893-9.887a9.83 9.83 0 0 1 7.005 2.902 9.83 9.83 0 0 1 2.898 7.006c-.002 5.45-4.44 9.887-9.893 9.887m8.413-18.29A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c-.001 2.096.547 4.142 1.588 5.946L.057 24l6.304-1.654a11.897 11.897 0 0 0 5.684 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.406z" />

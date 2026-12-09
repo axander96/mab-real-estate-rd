@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mab-real-estate-rd",
+  "compatibility_date": "2025-03-01",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mab-real-estate-rd",
+      "database_id": "feea543a-406f-48a6-91dc-fc1f858e84d7",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PROPERTY_IMAGES",
+      "bucket_name": "mab-property-images"
+    }
+  ]
+}

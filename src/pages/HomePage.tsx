@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
 import { PropertySearch } from '../components/PropertySearch';
 import { AdvisorCard } from '../components/AdvisorCard';
-import { categories, advisors, company, photoSet, properties, whatsappUrl } from '../data';
+import { categories, company, photoSet, whatsappUrl } from '../data';
+import { useCatalog } from '../CatalogContext';
 import type { SearchFilters } from '../types';
 
 export function HomePage() {
   const navigate = useNavigate();
+  const { advisors, properties, error: catalogError, loading } = useCatalog();
   const featuredProperties = properties.filter((property) => property.featured).slice(0, 6);
   const goToSearch = (filters: SearchFilters) => {
     const params = new URLSearchParams();
@@ -43,11 +45,12 @@ export function HomePage() {
               <h2>Encuentra el espacio<br /><em>que estás buscando</em></h2>
             </div>
           </div>
+          {catalogError && <p className="catalog-error" role="alert">{catalogError}</p>}
           {featuredProperties.length ? (
             <div className="property-grid">{featuredProperties.map((property) => <PropertyCard key={property.id} property={property} />)}</div>
           ) : (
             <div className="listing-empty">
-              <div><span className="eyebrow">Atención personalizada</span><h3>Estamos actualizando nuestro catálogo</h3><p>Escríbenos y te ayudaremos a consultar las opciones disponibles según lo que necesitas.</p></div>
+              <div><span className="eyebrow">Atención personalizada</span><h3>{loading ? 'Cargando propiedades' : catalogError ? 'No se pudo cargar el catálogo' : 'Estamos actualizando nuestro catálogo'}</h3><p>{loading ? 'Estamos consultando las propiedades disponibles.' : 'Escríbenos y te ayudaremos a consultar las opciones disponibles según lo que necesitas.'}</p></div>
               <a className="button button-primary" href={whatsappUrl(`Hola, ${company.name}. Me gustaría consultar por propiedades disponibles.`)} rel="noreferrer" target="_blank">Consultar disponibilidad</a>
             </div>
           )}
