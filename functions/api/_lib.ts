@@ -178,6 +178,7 @@ export function parseSiteContent(value: unknown): SiteContent | null {
   if (!isRecord(value) || !isRecord(value.hero) || !isRecord(value.company) || !isRecord(value.about) || !isRecord(value.services)) {
     return null;
   }
+  const companyContent = value.company;
 
   const fields: Array<[Record<string, unknown>, string, number]> = [
     [value.hero, 'kicker', 120],
@@ -186,8 +187,6 @@ export function parseSiteContent(value: unknown): SiteContent | null {
     [value.hero, 'description', 600],
     [value.company, 'email', 254],
     [value.company, 'whatsapp', 30],
-    [value.company, 'instagram', 500],
-    [value.company, 'instagramLabel', 80],
     [value.company, 'hours', 120],
     [value.company, 'address', 200],
     [value.about, 'heading', 180],
@@ -205,13 +204,26 @@ export function parseSiteContent(value: unknown): SiteContent | null {
 
   const email = String(value.company.email).trim();
   const whatsapp = String(value.company.whatsapp).replace(/\D/g, '');
-  const instagram = String(value.company.instagram).trim();
+  const instagramLabel = typeof companyContent.instagramLabel === 'string' ? companyContent.instagramLabel.trim() : '';
+  if (instagramLabel.length > 80) return null;
+  const optionalSocialUrl = (key: string) => {
+    const raw = companyContent[key];
+    if (raw === undefined || raw === null || raw === '') return '';
+    if (typeof raw !== 'string' || raw.trim().length > 500) return null;
+    const socialUrl = raw.trim();
+    try {
+      if (new URL(socialUrl).protocol !== 'https:') return null;
+    } catch {
+      return null;
+    }
+    return socialUrl;
+  };
+  const instagram = optionalSocialUrl('instagram');
+  const facebook = optionalSocialUrl('facebook');
+  const tiktok = optionalSocialUrl('tiktok');
+  const linkedin = optionalSocialUrl('linkedin');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || whatsapp.length < 8 || whatsapp.length > 15) return null;
-  try {
-    if (new URL(instagram).protocol !== 'https:') return null;
-  } catch {
-    return null;
-  }
+  if ([instagram, facebook, tiktok, linkedin].some((url) => url === null)) return null;
   if (!Array.isArray(value.about.values) || value.about.values.length < 1 || value.about.values.length > 12) return null;
   const values = value.about.values.map((item) => {
     if (!isRecord(item) || typeof item.title !== 'string' || typeof item.detail !== 'string') return null;
@@ -274,8 +286,11 @@ export function parseSiteContent(value: unknown): SiteContent | null {
     company: {
       email,
       whatsapp,
-      instagram,
-      instagramLabel: String(value.company.instagramLabel).trim(),
+      instagram: instagram ?? '',
+      instagramLabel,
+      facebook: facebook ?? '',
+      tiktok: tiktok ?? '',
+      linkedin: linkedin ?? '',
       hours: String(value.company.hours).trim(),
       address: String(value.company.address).trim(),
     },

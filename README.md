@@ -29,6 +29,8 @@ El administrador puede gestionar todas las propiedades, cuentas de asesores y co
 
 En propiedades, perfiles de asesores y categorías del catálogo se pueden subir fotos JPG, PNG o WebP (máximo 10 MB) y reutilizar imágenes existentes del sitio. La descripción de cada propiedad admite títulos con `##`, negritas con `**texto**` y listas con `- elemento`; el editor muestra una vista previa del formato.
 
+Los enlaces a Instagram, Facebook, TikTok y LinkedIn se configuran en “Datos de la empresa”. Cada enlace es opcional; las redes sin URL no muestran su icono en el contacto ni en el pie del sitio.
+
 Las rutas bajo `/api/admin/*` verifican el JWT firmado de Cloudflare Access y el rol activo del correo en D1. No confían únicamente en encabezados o en la protección visual del panel. La migración `0003_admin_roles_content.sql` crea la tabla de usuarios, asigna el correo `America@mabrealestaterd.com` como administrador inicial y registra el contenido editable.
 
 Cloudflare Access debe verificar el correo con One-time PIN para `/admin*` y `/api/admin/*` y dejar que los usuarios completen esa verificación. Access autentica la identidad; el servidor concede permisos y datos del panel únicamente a las cuentas activas de `team_members`. Un correo no registrado puede llegar a la pantalla de acceso, pero no puede obtener datos ni ejecutar operaciones administrativas. Crear o suspender un asesor desde el panel actualiza su permiso de aplicación inmediatamente, sin mantener una lista paralela de correos en la política de Access. El catálogo público solo devuelve inmuebles publicados y asesores activos.

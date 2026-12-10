@@ -198,8 +198,9 @@ h1, h2, h3, p { margin-top: 0; }
 .site-footer .brand-logo { padding: 0; background: transparent; }
 .site-footer .brand-name { color: #fff; }
 .footer-about p { max-width: 265px; margin: 0 0 18px; color: #a7b6bf; font-size: 10px; line-height: 1.8; }
-.footer-social { display: inline-flex; align-items: center; color: #dfc58e; transition: color .2s ease, transform .2s ease; }
-.footer-social:hover { transform: translateY(-2px); color: #fff; }
+.footer-socials { display: flex; flex-wrap: wrap; gap: 14px; }
+.footer-socials a { display: inline-flex; align-items: center; color: #dfc58e; transition: color .2s ease, transform .2s ease; }
+.footer-socials a:hover { transform: translateY(-2px); color: #fff; }
 .footer-column { display: grid; align-content: start; gap: 12px; }
 .footer-column h3 { margin: 3px 0 5px; color: #fff; font-size: 11px; font-weight: 700; }
 .footer-column a, .footer-column span { color: #a7b6bf; font-size: 10px; transition: color .2s ease; }

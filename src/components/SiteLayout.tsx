@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Clock3, Instagram, Mail, MapPin, Menu, PhoneCall, UserRoundCog, X } from 'lucide-react';
+import { Clock3, Mail, MapPin, Menu, PhoneCall, UserRoundCog, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CookieNotice } from './CookieNotice';
+import { SocialLinks } from './SocialLinks';
 import { company, formatPhone, whatsappUrl } from '../data';
 import { useCatalog } from '../CatalogContext';
 
@@ -112,16 +113,7 @@ export function SiteLayout() {
             <p>
               Asesoría inmobiliaria y acompañamiento cercano para cuidar tu inversión en República Dominicana.
             </p>
-            <a
-              aria-label={`Instagram ${contact.instagramLabel}`}
-              className="footer-social"
-              href={contact.instagram}
-              rel="noreferrer"
-              target="_blank"
-              title="Instagram"
-            >
-              <Instagram aria-hidden="true" size={20} />
-            </a>
+            <SocialLinks className="footer-socials" company={contact} />
           </div>
           <div className="footer-column">
             <h3>Contacto</h3>

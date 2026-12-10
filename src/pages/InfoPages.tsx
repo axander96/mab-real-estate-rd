@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Clock3, Compass, Instagram, Mail, MapPin, Paintbrush,
+  ArrowRight, ArrowUpRight, Clock3, Compass, Mail, MapPin, Paintbrush,
   PhoneCall, ShieldCheck, Sparkles, Target, Users, Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdvisorCard } from '../components/AdvisorCard';
+import { SocialLinks } from '../components/SocialLinks';
 import { company, formatPhone, photoSet, whatsappUrl } from '../data';
 import { useCatalog } from '../CatalogContext';
 
@@ -154,6 +155,8 @@ function ContactRequestForm() {
 export function ContactPage() {
   const { siteContent } = useCatalog();
   const contact = { ...company, ...siteContent.company };
+  const hasSocialLinks = [contact.instagram, contact.facebook, contact.tiktok, contact.linkedin]
+    .some((url) => url.trim() !== '');
   return (
     <>
       <PageIntro label="Contacto" title="Contáctanos" emphasis="" description="Cuéntanos qué necesitas. Nuestro equipo está disponible para orientarte en tus planes inmobiliarios." />
@@ -163,15 +166,13 @@ export function ContactPage() {
           <p>Llámanos, escríbenos o déjanos tu consulta. Nuestro equipo te responderá pronto.</p>
           <a className="contact-detail" href={`tel:+${contact.whatsapp}`}><span><PhoneCall /></span><div><small>Llámanos</small><strong>{formatPhone(contact.whatsapp)}</strong></div></a>
           <a className="contact-detail" href={`mailto:${contact.email}`}><span><Mail /></span><div><small>Correo electrónico</small><strong>{contact.email}</strong></div></a>
-          <div className="contact-social">
+          {hasSocialLinks && <div className="contact-social">
             <span><Users /></span>
             <div>
               <small>Síguenos</small>
-              <div className="contact-social-links">
-                <a aria-label={`Instagram ${contact.instagramLabel}`} href={contact.instagram} rel="noreferrer" target="_blank"><Instagram size={19} /></a>
-              </div>
+              <SocialLinks className="contact-social-links" company={contact} />
             </div>
-          </div>
+          </div>}
           <div className="contact-detail contact-static"><span><Clock3 /></span><div><small>Horario de atención</small><strong>{contact.hours}</strong></div></div>
           <div className="contact-detail contact-static"><span><MapPin /></span><div><small>Dirección</small><strong>{contact.address}</strong></div></div>
         </div>

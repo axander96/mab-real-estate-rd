@@ -141,8 +141,11 @@ export function AdminContentPage() {
             <div className="admin-form-grid">
               <label className="admin-field">Correo<input autoComplete="email" maxLength={254} onChange={(event) => setField('company', 'email', event.target.value)} required type="email" value={content.company.email} /></label>
               <label className="admin-field">WhatsApp<input inputMode="tel" maxLength={30} onChange={(event) => setField('company', 'whatsapp', event.target.value)} required value={content.company.whatsapp} /></label>
-              <label className="admin-field">Instagram (URL)<input maxLength={500} onChange={(event) => setField('company', 'instagram', event.target.value)} required type="url" value={content.company.instagram} /></label>
-              <label className="admin-field">Usuario de Instagram<input maxLength={80} onChange={(event) => setField('company', 'instagramLabel', event.target.value)} required value={content.company.instagramLabel} /></label>
+              <label className="admin-field">Instagram (URL, opcional)<input maxLength={500} onChange={(event) => setField('company', 'instagram', event.target.value)} type="url" value={content.company.instagram} /></label>
+              <label className="admin-field">Usuario de Instagram (opcional)<input maxLength={80} onChange={(event) => setField('company', 'instagramLabel', event.target.value)} value={content.company.instagramLabel} /></label>
+              <label className="admin-field">Facebook (URL, opcional)<input maxLength={500} onChange={(event) => setField('company', 'facebook', event.target.value)} placeholder="https://facebook.com/..." type="url" value={content.company.facebook} /></label>
+              <label className="admin-field">TikTok (URL, opcional)<input maxLength={500} onChange={(event) => setField('company', 'tiktok', event.target.value)} placeholder="https://tiktok.com/@..." type="url" value={content.company.tiktok} /></label>
+              <label className="admin-field">LinkedIn (URL, opcional)<input maxLength={500} onChange={(event) => setField('company', 'linkedin', event.target.value)} placeholder="https://linkedin.com/..." type="url" value={content.company.linkedin} /></label>
               <label className="admin-field">Horario de atención<input maxLength={120} onChange={(event) => setField('company', 'hours', event.target.value)} required value={content.company.hours} /></label>
               <label className="admin-field">Dirección<input maxLength={200} onChange={(event) => setField('company', 'address', event.target.value)} required value={content.company.address} /></label>
             </div>

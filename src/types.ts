@@ -69,6 +69,9 @@ export interface SiteContent {
     whatsapp: string;
     instagram: string;
     instagramLabel: string;
+    facebook: string;
+    tiktok: string;
+    linkedin: string;
     hours: string;
     address: string;
   };
