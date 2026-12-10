@@ -1,7 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { defaultSiteContent } from '../../siteContent';
 import type { SiteContent } from '../../types';
+import { AdminImagePicker } from './AdminImagePicker';
+import { siteImageOptions, uniqueImageOptions } from './adminImageOptions';
 
 async function responseError(response: Response) {
   const body = await response.json().catch(() => null) as { error?: string } | null;
@@ -12,8 +14,14 @@ export function AdminContentPage() {
   const [content, setContent] = useState<SiteContent>(defaultSiteContent);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(0);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  const imageOptions = useMemo(() => uniqueImageOptions([
+    ...siteImageOptions,
+    ...content.categories.map((category) => ({ url: category.image, label: `Categoría · ${category.label}` })),
+  ]), [content.categories]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -86,9 +94,14 @@ export function AdminContentPage() {
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSaving(true);
     setError('');
     setNotice('');
+    if (content.categories.some((category) => !category.image.trim())) {
+      setError('Sube o selecciona una imagen para cada categoría antes de guardar.');
+      return;
+    }
+
+    setSaving(true);
     try {
       const response = await fetch('/api/admin/content', {
         method: 'PUT',
@@ -189,14 +202,20 @@ export function AdminContentPage() {
                 <div className="admin-editable-row admin-category-row" key={`category-${index}`}>
                   <label className="admin-field">Nombre visible<input maxLength={80} onChange={(event) => updateCategory(index, 'label', event.target.value)} required value={category.label} /></label>
                   <label className="admin-field">Tipo de propiedad<input maxLength={80} onChange={(event) => updateCategory(index, 'type', event.target.value)} required value={category.type} /></label>
-                  <label className="admin-field">Imagen (URL HTTPS)<input maxLength={2048} onChange={(event) => updateCategory(index, 'image', event.target.value)} required value={category.image} /></label>
+                  <AdminImagePicker
+                    images={imageOptions}
+                    label={`Imagen de ${category.label || `categoría ${index + 1}`} *`}
+                    onSelect={(image) => updateCategory(index, 'image', image)}
+                    onUploadStateChange={(uploading) => setUploadingImages((current) => Math.max(0, current + (uploading ? 1 : -1)))}
+                    value={category.image}
+                  />
                   <button aria-label={`Eliminar categoría ${category.label}`} className="admin-icon-button" disabled={content.categories.length <= 1} onClick={() => setContent((current) => ({ ...current, categories: current.categories.filter((_, itemIndex) => itemIndex !== index) }))} type="button"><Trash2 size={15} /></button>
                 </div>
               ))}
               <button className="admin-add-row" disabled={content.categories.length >= 8} onClick={() => setContent((current) => ({ ...current, categories: [...current.categories, { label: '', type: '', image: '' }] }))} type="button"><Plus size={15} /> Añadir tipo</button>
             </div>
           </section>
-          <div className="admin-form-actions"><button className="button button-primary" disabled={saving} type="submit"><Save size={16} /> {saving ? 'Guardando…' : 'Guardar cambios'}</button></div>
+          <div className="admin-form-actions"><button className="button button-primary" disabled={saving || uploadingImages > 0} type="submit"><Save size={16} /> {saving ? 'Guardando…' : uploadingImages ? 'Subiendo imágenes…' : 'Guardar cambios'}</button></div>
         </form>
       </div>
     </section>

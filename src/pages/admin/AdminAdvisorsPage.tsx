@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Mail, Pencil, Plus, Save, ShieldCheck, X } from 'lucide-react';
 import type { AdminAdvisor } from '../../types';
+import { AdminImagePicker } from './AdminImagePicker';
+import { uniqueImageOptions } from './adminImageOptions';
 
 type AdvisorForm = Pick<AdminAdvisor, 'name' | 'email' | 'specialty' | 'bio' | 'experience' | 'whatsapp' | 'image' | 'active'>;
 const blankAdvisor: AdvisorForm = {
@@ -25,8 +27,13 @@ export function AdminAdvisorsPage() {
   const [editingId, setEditingId] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(0);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  const imageOptions = useMemo(() => uniqueImageOptions(
+    advisors.map((advisor) => ({ url: advisor.image, label: `Perfil · ${advisor.name}` })),
+  ), [advisors]);
 
   const loadAdvisors = useCallback(async () => {
     setLoading(true);
@@ -131,7 +138,17 @@ export function AdminAdvisorsPage() {
               <label className="admin-field admin-field-wide">Presentación<textarea maxLength={1200} onChange={(event) => updateField('bio', event.target.value)} rows={4} value={form.bio} /></label>
               <label className="admin-field">Experiencia<input maxLength={80} onChange={(event) => updateField('experience', event.target.value)} placeholder="Ej. 5 años" value={form.experience} /></label>
               <label className="admin-field">WhatsApp<input inputMode="tel" maxLength={30} onChange={(event) => updateField('whatsapp', event.target.value)} placeholder="Ej. 18095551234" value={form.whatsapp} /></label>
-              <label className="admin-field admin-field-wide">Foto (URL HTTPS)<input maxLength={2048} onChange={(event) => updateField('image', event.target.value)} placeholder="https://…" value={form.image} /></label>
+              <div className="admin-field admin-field-wide">
+                <AdminImagePicker
+                  avatar
+                  clearable
+                  images={imageOptions}
+                  label="Foto de perfil"
+                  onSelect={(image) => updateField('image', image)}
+                  onUploadStateChange={(uploading) => setUploadingImages((current) => Math.max(0, current + (uploading ? 1 : -1)))}
+                  value={form.image}
+                />
+              </div>
             </div>
             <div className="admin-permission-card">
               <span className="admin-stat-icon admin-stat-violet"><ShieldCheck size={18} /></span>
@@ -139,7 +156,7 @@ export function AdminAdvisorsPage() {
               <label className="admin-toggle"><input checked={form.active} onChange={(event) => updateField('active', event.target.checked)} type="checkbox" /><span>{form.active ? 'Activo' : 'Suspendido'}</span></label>
             </div>
             <div className="admin-form-actions">
-              <button className="button button-primary" disabled={saving} type="submit"><Save size={16} /> {saving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear cuenta'}</button>
+              <button className="button button-primary" disabled={saving || uploadingImages > 0} type="submit"><Save size={16} /> {saving ? 'Guardando…' : uploadingImages ? 'Subiendo imagen…' : editingId ? 'Guardar cambios' : 'Crear cuenta'}</button>
               {editingId && <button className="button button-outline" onClick={startNew} type="button">Cancelar</button>}
             </div>
             <p className="admin-form-help"><Mail size={14} /> El asesor inicia sesión con su correo y el código de Cloudflare Access. Los cambios de permiso se aplican de inmediato.</p>

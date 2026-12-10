@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
+import { FormattedPropertyDescription } from '../components/FormattedPropertyDescription';
 import { company, formatPrice, whatsappUrl } from '../data';
 import { useCatalog } from '../CatalogContext';
 import type { Advisor, Property } from '../types';
@@ -194,9 +195,9 @@ export function PropertyPage() {
               <div><Maximize2 /><strong>{property.area} m²</strong><span>Superficie</span></div>
             </div>
             <div className="detail-section">
-              <span className="eyebrow">Sobre el inmueble</span>
-              <h2>Un espacio para imaginar <em>lo que viene</em></h2>
-              <p>{property.description}</p>
+              <span className="eyebrow">Descripción</span>
+              <h2>Sobre esta propiedad</h2>
+              <FormattedPropertyDescription className="property-description" value={property.description} />
             </div>
             <div className="detail-section">
               <span className="eyebrow">Lo que ofrece</span>

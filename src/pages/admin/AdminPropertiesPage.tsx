@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { ImagePlus, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { useAdminSession } from '../AdminPage';
 import type { AdminAdvisor, AdminProperty, Currency, Operation } from '../../types';
+import { AdminImagePicker } from './AdminImagePicker';
+import { PropertyDescriptionEditor } from './PropertyDescriptionEditor';
+import { siteImageOptions, uniqueImageOptions } from './adminImageOptions';
 
 const blankProperty: AdminProperty = {
   id: '',
@@ -39,6 +42,7 @@ export function AdminPropertiesPage() {
   const [loading, setLoading] = useState(true);
   const [apiReady, setApiReady] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(0);
   const [error, setError] = useState('');
   const [advisorError, setAdvisorError] = useState('');
   const [notice, setNotice] = useState('');
@@ -75,8 +79,32 @@ export function AdminPropertiesPage() {
     void loadAdvisors();
   }, [loadAdvisors, loadProperties]);
 
+  const imageOptions = useMemo(() => uniqueImageOptions([
+    ...siteImageOptions,
+    ...properties.flatMap((property) => [
+      { url: property.image, label: `${property.title} · Principal` },
+      ...property.gallery.map((url, index) => ({ url, label: `${property.title} · Galería ${index + 1}` })),
+    ]),
+    ...advisors.map((advisor) => ({ url: advisor.image, label: `Perfil · ${advisor.name}` })),
+  ]), [advisors, properties]);
+
   const setField = <K extends keyof AdminProperty>(key: K, value: AdminProperty[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
+  };
+
+  const trackImageUpload = (uploading: boolean) => {
+    setUploadingImages((current) => Math.max(0, current + (uploading ? 1 : -1)));
+  };
+
+  const addGalleryImage = (url: string) => {
+    setGalleryText((current) => {
+      const images = current.split('\n').map((item) => item.trim()).filter(Boolean);
+      return images.includes(url) ? current : [...images, url].join('\n');
+    });
+  };
+
+  const removeGalleryImage = (url: string) => {
+    setGalleryText((current) => current.split('\n').filter((item) => item.trim() !== url).join('\n'));
   };
 
   const startNew = () => {
@@ -93,39 +121,8 @@ export function AdminPropertiesPage() {
     setNotice('');
   };
 
-  const uploadImages = async (event: ChangeEvent<HTMLInputElement>, gallery = false) => {
-    const files = Array.from(event.currentTarget.files ?? []);
-    event.currentTarget.value = '';
-    if (!files.length) return;
-    setError('');
-    setNotice('');
-
-    try {
-      const urls: string[] = [];
-      for (const file of files) {
-        const body = new FormData();
-        body.set('file', file);
-        const response = await fetch('/api/admin/media', { method: 'POST', body });
-        if (!response.ok) throw new Error(await responseError(response));
-        const result = await response.json() as { url: string };
-        urls.push(result.url);
-      }
-
-      if (gallery) {
-        setGalleryText((current) => [...current.split('\n').filter(Boolean), ...urls].join('\n'));
-      } else {
-        setField('image', urls[0]);
-        if (urls.length > 1) setGalleryText((current) => [...current.split('\n').filter(Boolean), ...urls.slice(1)].join('\n'));
-      }
-      setNotice(`${urls.length} imagen${urls.length === 1 ? '' : 'es'} cargada${urls.length === 1 ? '' : 's'} en el almacenamiento.`);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudieron cargar las imágenes.');
-    }
-  };
-
   const saveProperty = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSaving(true);
     setError('');
     setNotice('');
     const payload: AdminProperty = {
@@ -134,7 +131,12 @@ export function AdminPropertiesPage() {
       gallery: galleryText.split('\n').map((url) => url.trim()).filter(Boolean),
       amenities: amenitiesText.split('\n').map((amenity) => amenity.trim()).filter(Boolean),
     };
+    if (!payload.image.trim()) {
+      setError('Sube o selecciona una imagen principal antes de guardar la propiedad.');
+      return;
+    }
 
+    setSaving(true);
     try {
       const response = await fetch(form.id ? `/api/admin/properties/${encodeURIComponent(form.id)}` : '/api/admin/properties', {
         method: form.id ? 'PATCH' : 'POST',
@@ -274,7 +276,10 @@ export function AdminPropertiesPage() {
                   <option value="draft">Borrador</option><option value="published">Publicada</option>
                 </select>
               </label>
-              <label className="admin-field admin-field-wide">Descripción *<textarea maxLength={5000} onChange={(event) => setField('description', event.target.value)} required rows={4} value={form.description} /></label>
+              <div className="admin-field admin-field-wide">
+                <span>Descripción *</span>
+                <PropertyDescriptionEditor value={form.description} onChange={(description) => setField('description', description)} />
+              </div>
               <label className="admin-field admin-field-wide">Amenidades (una por línea)<textarea onChange={(event) => setAmenitiesText(event.target.value)} rows={3} value={amenitiesText} /></label>
               {session.role === 'admin' && <>
                 <label className="admin-field admin-field-wide">Asesor responsable<input maxLength={120} onChange={(event) => setField('advisorName', event.target.value)} value={form.advisorName ?? ''} /></label>
@@ -283,25 +288,34 @@ export function AdminPropertiesPage() {
               </>}
 
               <div className="admin-field admin-field-wide">
-                <span>Imagen principal *</span>
-                {form.image && <img className="admin-image-preview" alt="Vista previa principal" src={form.image} />}
-                <label className="button button-outline admin-upload-button"><ImagePlus size={16} /> Subir imagen principal
-                  <input accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadImages(event)} type="file" />
-                </label>
-                <input aria-label="URL de la imagen principal" onChange={(event) => setField('image', event.target.value)} placeholder="O pega una URL HTTPS" required value={form.image} />
+                <AdminImagePicker
+                  images={imageOptions}
+                  label="Imagen principal *"
+                  onSelect={(image) => setField('image', image)}
+                  onUploadStateChange={trackImageUpload}
+                  value={form.image}
+                />
               </div>
               <div className="admin-field admin-field-wide">
-                <span>Galería de imágenes</span>
-                <label className="button button-outline admin-upload-button"><ImagePlus size={16} /> Subir imágenes a la galería
-                  <input accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => void uploadImages(event, true)} type="file" />
-                </label>
-                <textarea onChange={(event) => setGalleryText(event.target.value)} placeholder="Una URL por línea" rows={3} value={galleryText} />
+                <AdminImagePicker
+                  images={imageOptions}
+                  label="Añadir imágenes a la galería"
+                  multipleUpload
+                  onSelect={addGalleryImage}
+                  onUploadStateChange={trackImageUpload}
+                />
+                {galleryText.split('\n').map((url) => url.trim()).filter(Boolean).map((url, index) => (
+                  <div className="admin-gallery-image" key={`${url}-${index}`}>
+                    <img alt={`Imagen de galería ${index + 1}`} loading="lazy" src={url} />
+                    <button aria-label={`Quitar imagen ${index + 1} de la galería`} className="admin-icon-button" onClick={() => removeGalleryImage(url)} type="button"><X size={15} /></button>
+                  </div>
+                ))}
               </div>
               {session.role === 'admin' && <label className="admin-featured"><input checked={form.featured} onChange={(event) => setField('featured', event.target.checked)} type="checkbox" /> Mostrar entre las propiedades destacadas</label>}
             </div>
 
             <div className="admin-form-actions">
-              <button className="button button-primary" disabled={saving} type="submit"><Save size={16} /> {saving ? 'Guardando…' : form.id ? 'Guardar cambios' : 'Crear propiedad'}</button>
+              <button className="button button-primary" disabled={saving || uploadingImages > 0} type="submit"><Save size={16} /> {saving ? 'Guardando…' : uploadingImages ? 'Subiendo imágenes…' : form.id ? 'Guardar cambios' : 'Crear propiedad'}</button>
               {form.id && <button className="button button-outline" onClick={startNew} type="button">Cancelar edición</button>}
             </div>
           </form>
