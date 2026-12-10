@@ -6,10 +6,12 @@ type SocialLinksProps = {
   className: string;
 };
 
-const tikTokIcon = 'https://img.icons8.com/ios/50/tiktok--v1.png';
-
-function TikTokMark({ size = 19 }: { size?: number | string }) {
-  return <img alt="" aria-hidden="true" className="social-tiktok-icon" height={size} src={tikTokIcon} width={size} />;
+function TikTokMark() {
+  return (
+    <svg aria-hidden="true" fill="currentColor" height="19" viewBox="0 0 24 24" width="19">
+      <path d="M19.589 6.686a4.793 4.793 0 0 1-3.77-4.07V2h-3.54v13.67a2.896 2.896 0 0 1-2.9 2.9 2.9 2.9 0 1 1 2.9-2.9v-3.54a6.44 6.44 0 1 0 6.44 6.44V9.6a8.26 8.26 0 0 0 4.84 1.56V7.62a4.8 4.8 0 0 1-3.97-.934Z" />
+    </svg>
+  );
 }
 
 export function SocialLinks({ company, className }: SocialLinksProps) {
