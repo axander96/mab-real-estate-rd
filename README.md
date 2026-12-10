@@ -23,9 +23,13 @@ npx wrangler pages dev dist
 
 ## Panel administrativo
 
-`/admin` permite crear, editar, publicar y eliminar fichas de propiedades. Los borradores no aparecen en el sitio público. El formulario admite imágenes subidas a R2, galerías, amenidades, precio y datos de contacto del asesor asignado.
+`/admin` es un panel independiente del encabezado y pie del sitio público. Incluye un dashboard, gestión de propiedades, gestión de asesores y edición de contenido del sitio: portada, contacto, historia, misión, visión, valores, servicios y categorías del catálogo.
 
-Las rutas de escritura bajo `/api/admin/*` verifican el JWT firmado de Cloudflare Access; no confían únicamente en encabezados o en la protección visual del panel. En Cloudflare Access se debe crear una aplicación con políticas que permitan únicamente al equipo autorizado llegar a `/admin*` y `/api/admin/*`. El catálogo público solo devuelve inmuebles publicados.
+El administrador puede gestionar todas las propiedades, cuentas de asesores y contenido editable. Los asesores solo pueden crear, publicar, editar y eliminar propiedades asignadas a su propio correo; los permisos se verifican en el servidor y no dependen de la navegación visible en el panel. Las fotos se guardan en R2 y los borradores no aparecen en el catálogo público.
+
+Las rutas bajo `/api/admin/*` verifican el JWT firmado de Cloudflare Access y el rol activo del correo en D1. No confían únicamente en encabezados o en la protección visual del panel. La migración `0003_admin_roles_content.sql` crea la tabla de usuarios, asigna el correo `America@mabrealestaterd.com` como administrador inicial y registra el contenido editable.
+
+Cloudflare Access debe verificar el correo con One-time PIN para `/admin*` y `/api/admin/*` y dejar que los usuarios completen esa verificación. Access autentica la identidad; el servidor concede permisos y datos del panel únicamente a las cuentas activas de `team_members`. Un correo no registrado puede llegar a la pantalla de acceso, pero no puede obtener datos ni ejecutar operaciones administrativas. Crear o suspender un asesor desde el panel actualiza su permiso de aplicación inmediatamente, sin mantener una lista paralela de correos en la política de Access. El catálogo público solo devuelve inmuebles publicados y asesores activos.
 
 Las fotos de ejemplo y los perfiles ficticios se usan únicamente en desarrollo. En producción, el catálogo se alimenta desde D1 y comienza vacío; no hay inventario real cargado.
 
@@ -37,7 +41,7 @@ Antes de publicar:
 
 1. Habilitar R2 en el panel de Cloudflare y crear el bucket `mab-property-images`.
 2. Desde Cloudflare Dashboard, crear un proyecto Pages nuevo mediante **Import an existing Git repository** y conectar `axander96/mab-real-estate-rd`. No crear primero un proyecto Direct Upload: Cloudflare no permite convertirlo luego a Git integration. Usar `npm run build` como comando de compilación, `dist` como directorio de salida y `main` como rama de producción. Consulta la [guía de integración con GitHub](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/).
-3. Configurar la aplicación de Cloudflare Access para las rutas `/admin*` y `/api/admin/*`, restringida a los correos autorizados.
+3. Configurar la aplicación de Cloudflare Access con One-time PIN para las rutas `/admin*` y `/api/admin/*`. Permitir completar la verificación de correo; el rol de D1 es el control de autorización y bloquea todo correo que no esté activo en el panel.
 4. En los ajustes de Pages, definir `CF_ACCESS_TEAM_DOMAIN` (por ejemplo, el dominio de equipo `*.cloudflareaccess.com`) y `CF_ACCESS_AUD` con el Audience Tag de la aplicación de Access.
 5. Aplicar el esquema en la base remota con `npm run db:migrate:remote` y publicar.
 

@@ -1,6 +1,6 @@
-import { errorResponse, json, parseProperty, type Env } from '../../_lib';
+import { errorResponse, isRecord, json, parseProperty, type AdminContextData, type Env } from '../../_lib';
 
-export const onRequestPatch: PagesFunction<Env, 'id'> = async ({ request, env, params }) => {
+export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async ({ request, env, params, data }) => {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   if (!id) return errorResponse('La propiedad no existe.', 404);
   let body: unknown;
@@ -10,14 +10,62 @@ export const onRequestPatch: PagesFunction<Env, 'id'> = async ({ request, env, p
     return errorResponse('El cuerpo de la solicitud debe ser JSON válido.', 400);
   }
 
-  const parsed = parseProperty(body, id);
+  let existing: { owner_email: string | null } | null;
+  try {
+    existing = await env.DB.prepare('SELECT owner_email FROM properties WHERE id = ?').bind(id).first<{ owner_email: string | null }>();
+  } catch (error) {
+    console.error('Unable to verify property ownership', error);
+    return errorResponse('No se pudo validar la propiedad.', 503);
+  }
+  if (!existing || (data.identity.role === 'advisor' && existing.owner_email?.toLowerCase() !== data.identity.email)) {
+    return errorResponse('La propiedad no existe.', 404);
+  }
+
+  let ownerEmail = existing.owner_email ?? undefined;
+  let propertyBody = body;
+  try {
+    if (data.identity.role === 'advisor') {
+      const member = await env.DB.prepare(
+        'SELECT name, email, whatsapp FROM team_members WHERE email = ? COLLATE NOCASE AND role = ? AND active = 1',
+      ).bind(data.identity.email, 'advisor').first<{ name: string; email: string; whatsapp: string }>();
+      if (!member) return errorResponse('El perfil de asesor no está activo.', 403);
+      ownerEmail = member.email;
+      propertyBody = {
+        ...(isRecord(body) ? body : {}),
+        advisorName: member.name,
+        advisorEmail: member.email,
+        advisorWhatsapp: member.whatsapp,
+        featured: false,
+      };
+    } else if (isRecord(body)) {
+      if (body.ownerEmail !== undefined && body.ownerEmail !== null && typeof body.ownerEmail !== 'string') {
+        return errorResponse('La asignación del asesor no es válida.', 400);
+      }
+      if (typeof body.ownerEmail === 'string') {
+        if (!body.ownerEmail.trim()) {
+          ownerEmail = undefined;
+        } else {
+          const member = await env.DB.prepare(
+            'SELECT email FROM team_members WHERE email = ? COLLATE NOCASE AND role = ? AND active = 1',
+          ).bind(body.ownerEmail.trim().toLowerCase(), 'advisor').first<{ email: string }>();
+          if (!member) return errorResponse('Selecciona un asesor activo para asignar la propiedad.', 400);
+          ownerEmail = member.email;
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Unable to resolve the property owner', error);
+    return errorResponse('No se pudo validar el asesor asignado.', 503);
+  }
+
+  const parsed = parseProperty(propertyBody, id, ownerEmail);
   if (!parsed) return errorResponse('Revisa los campos obligatorios de la propiedad.', 400);
   const now = new Date().toISOString();
 
   try {
     const result = await env.DB.prepare(
-      'UPDATE properties SET slug = ?, title = ?, reference = ?, status = ?, data_json = ?, updated_at = ? WHERE id = ?',
-    ).bind(parsed.property.slug, parsed.property.title, parsed.property.reference, parsed.status, JSON.stringify(parsed.property), now, id).run();
+      'UPDATE properties SET slug = ?, title = ?, reference = ?, status = ?, data_json = ?, owner_email = ?, updated_at = ? WHERE id = ?',
+    ).bind(parsed.property.slug, parsed.property.title, parsed.property.reference, parsed.status, JSON.stringify(parsed.property), ownerEmail ?? null, now, id).run();
     if (!result.meta.changes) return errorResponse('La propiedad no existe.', 404);
     return json(parsed.property);
   } catch (error) {
@@ -29,11 +77,14 @@ export const onRequestPatch: PagesFunction<Env, 'id'> = async ({ request, env, p
   }
 };
 
-export const onRequestDelete: PagesFunction<Env, 'id'> = async ({ env, params }) => {
+export const onRequestDelete: PagesFunction<Env, 'id', AdminContextData> = async ({ env, params, data }) => {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   if (!id) return errorResponse('La propiedad no existe.', 404);
   try {
-    const result = await env.DB.prepare('DELETE FROM properties WHERE id = ?').bind(id).run();
+    const statement = data.identity.role === 'admin'
+      ? env.DB.prepare('DELETE FROM properties WHERE id = ?').bind(id)
+      : env.DB.prepare('DELETE FROM properties WHERE id = ? AND owner_email = ? COLLATE NOCASE').bind(id, data.identity.email);
+    const result = await statement.run();
     if (!result.meta.changes) return errorResponse('La propiedad no existe.', 404);
     return json({ deleted: true });
   } catch (error) {

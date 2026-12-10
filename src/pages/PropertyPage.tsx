@@ -85,10 +85,11 @@ function MailIcon() {
 
 function InquiryForm({ property, advisor }: { property: Property; advisor?: Advisor }) {
   const [feedback, setFeedback] = useState('');
+  const { siteContent } = useCatalog();
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
-    const recipient = advisor?.email ?? property.advisorEmail ?? company.email;
+    const recipient = advisor?.email ?? property.advisorEmail ?? siteContent.company.email;
     const subject = `Consulta por ${property.title} (${property.reference})`;
     const body = [
       `Hola, ${advisor?.name ?? property.advisorName ?? company.name}.`,
@@ -121,7 +122,8 @@ function InquiryForm({ property, advisor }: { property: Property; advisor?: Advi
 export function PropertyPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
-  const { advisors, properties, loading, error: catalogError } = useCatalog();
+  const { advisors, properties, siteContent, loading, error: catalogError } = useCatalog();
+  const contact = { ...company, ...siteContent.company };
   const property = properties.find((item) => item.slug === slug);
   const [shareMessage, setShareMessage] = useState('');
   const requestedAdvisor = advisors.find((item) => item.slug === searchParams.get('advisor'));
@@ -139,7 +141,7 @@ export function PropertyPage() {
 
   const related = properties.filter((item) => item.id !== property.id && (item.type === property.type || item.operation === property.operation));
   const advisorName = advisor?.name ?? property.advisorName ?? company.name;
-  const advisorWhatsapp = advisor?.whatsapp ?? property.advisorWhatsapp;
+  const advisorWhatsapp = advisor?.whatsapp ?? property.advisorWhatsapp ?? contact.whatsapp;
   const whatsappMessage = `Hola, ${advisorName}. Me interesa ${property.title} (${property.reference}).`;
   const advisorWhatsappUrl = whatsappUrl(whatsappMessage, advisorWhatsapp);
 
@@ -221,10 +223,10 @@ export function PropertyPage() {
                   <a className="property-agent-action property-agent-whatsapp" href={whatsappUrl(`Hola, quisiera hablar con ${advisorName} sobre ${property.title} (${property.reference}).`, advisorWhatsapp)} rel="noreferrer" target="_blank">
                     WhatsApp
                   </a>
-                  <a className="property-agent-action property-agent-call" href={`tel:+${(advisorWhatsapp ?? company.whatsapp).replace(/\D/g, '')}`}>
+                  <a className="property-agent-action property-agent-call" href={`tel:+${advisorWhatsapp.replace(/\D/g, '')}`}>
                     <CallIcon /> Llamar
                   </a>
-                  <a className="property-agent-action property-agent-email" href={`mailto:${advisor?.email ?? property.advisorEmail ?? company.email}?subject=${encodeURIComponent(`Consulta sobre ${property.title} (${property.reference}) para ${advisorName}`)}`}>
+                  <a className="property-agent-action property-agent-email" href={`mailto:${advisor?.email ?? property.advisorEmail ?? contact.email}?subject=${encodeURIComponent(`Consulta sobre ${property.title} (${property.reference}) para ${advisorName}`)}`}>
                     <MailIcon /> Correo
                   </a>
                 </div>
@@ -233,7 +235,7 @@ export function PropertyPage() {
               <div className="contact-card">
                 <h3>¿Te interesa este inmueble?</h3>
                 <p>Comunícate con MAB para recibir orientación sobre esta propiedad.</p>
-                <a className="button button-whatsapp button-full" href={whatsappUrl(`Hola, MAB REAL ESTATE RD. ${property.title} (${property.reference}) me interesa.`)} rel="noreferrer" target="_blank">WhatsApp</a>
+                <a className="button button-whatsapp button-full" href={whatsappUrl(`Hola, MAB REAL ESTATE RD. ${property.title} (${property.reference}) me interesa.`, contact.whatsapp)} rel="noreferrer" target="_blank">WhatsApp</a>
               </div>
             )}
             <InquiryForm advisor={advisor} property={property} />

@@ -1,7 +1,11 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from './components/SiteLayout';
 import { AboutPage, AdvisorsPage, ContactPage, LegalPage, NotFoundPage, ServicesPage } from './pages/InfoPages';
-import { AdminPage } from './pages/AdminPage';
+import { AdminPage, RequireAdmin } from './pages/AdminPage';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminAdvisorsPage } from './pages/admin/AdminAdvisorsPage';
+import { AdminContentPage } from './pages/admin/AdminContentPage';
+import { AdminPropertiesPage } from './pages/admin/AdminPropertiesPage';
 import { AdvisorPage } from './pages/AdvisorPage';
 import { HomePage } from './pages/HomePage';
 import { PropertiesPage } from './pages/PropertiesPage';
@@ -10,6 +14,15 @@ import { PropertyPage } from './pages/PropertyPage';
 export default function App() {
   return (
     <Routes>
+      <Route path="admin/login" element={<Navigate replace to="/admin" />} />
+      <Route path="admin" element={<AdminPage />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="properties" element={<AdminPropertiesPage />} />
+        <Route element={<RequireAdmin />}>
+          <Route path="advisors" element={<AdminAdvisorsPage />} />
+          <Route path="content" element={<AdminContentPage />} />
+        </Route>
+      </Route>
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
         <Route path="propiedades" element={<PropertiesPage />} />
@@ -22,8 +35,6 @@ export default function App() {
         <Route path="privacidad" element={<LegalPage kind="privacy" />} />
         <Route path="terminos" element={<LegalPage kind="terms" />} />
         <Route path="cookies" element={<LegalPage kind="cookies" />} />
-        <Route path="admin" element={<AdminPage />} />
-        <Route path="admin/login" element={<AdminPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

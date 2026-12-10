@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Clock3, Compass, Instagram, Mail, Paintbrush,
+  ArrowRight, ArrowUpRight, Clock3, Compass, Instagram, Mail, MapPin, Paintbrush,
   PhoneCall, ShieldCheck, Sparkles, Target, Users, Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdvisorCard } from '../components/AdvisorCard';
-import { company, photoSet, services, whatsappUrl } from '../data';
+import { company, formatPhone, photoSet, whatsappUrl } from '../data';
 import { useCatalog } from '../CatalogContext';
 
 function PageIntro({ label, title, emphasis, description }: { label: string; title: string; emphasis: string; description: string }) {
@@ -25,12 +25,13 @@ function PageIntro({ label, title, emphasis, description }: { label: string; tit
 
 export function ServicesPage() {
   const icons = [Compass, ShieldCheck, Paintbrush];
+  const { siteContent } = useCatalog();
   return (
     <>
-      <PageIntro label="Servicios" title="Soluciones para cada" emphasis="etapa de tu inversión" description="Asesoría, administración y cuidado de propiedades con un equipo local que te acompaña más allá de la firma." />
+      <PageIntro label="Servicios" title="Soluciones para cada" emphasis="etapa de tu inversión" description={siteContent.services.intro} />
       <section className="section services-page">
         <div className="container">
-          {services.map((group, index) => {
+          {siteContent.services.groups.map((group, index) => {
             const Icon = icons[index];
             return (
               <section className="service-group" key={group.category}>
@@ -39,11 +40,11 @@ export function ServicesPage() {
                   <div><h2>{group.category}</h2><p>{group.intro}</p></div>
                 </div>
                 <div className="service-items">
-                  {group.items.map(([title, detail]) => (
+                  {group.items.map(({ title, detail }) => (
                     <a
                       aria-label={`Consultar sobre ${title}`}
                       className="service-item"
-                      href={whatsappUrl(`Hola, MAB REAL ESTATE RD. Quisiera recibir información sobre ${title}.`)}
+                      href={whatsappUrl(`Hola, MAB REAL ESTATE RD. Quisiera recibir información sobre ${title}.`, siteContent.company.whatsapp)}
                       key={title}
                       rel="noreferrer"
                       target="_blank"
@@ -68,20 +69,11 @@ export function ServicesPage() {
   );
 }
 
-const values = [
-  ['Integridad', 'Actuamos con honestidad y ética en cada gestión.'],
-  ['Transparencia', 'Comunicamos con claridad las condiciones, los costos y los avances.'],
-  ['Compromiso', 'Damos seguimiento y cumplimos lo que acordamos.'],
-  ['Excelencia', 'Cuidamos los detalles, desde la presentación hasta la entrega.'],
-  ['Innovación', 'Integramos herramientas y soluciones de diseño para facilitar la gestión.'],
-  ['Responsabilidad', 'Cuidamos los inmuebles que nos confían y rendimos cuentas.'],
-  ['Cercanía', 'Escuchamos y mantenemos comunicación directa, incluso a distancia.'],
-];
-
 export function AboutPage() {
+  const { siteContent } = useCatalog();
   return (
     <>
-      <PageIntro label="Nosotros" title="Una mirada distinta" emphasis="a cada espacio" description="MAB REAL ESTATE RD combina experiencia inmobiliaria, sensibilidad por el diseño y acompañamiento continuo." />
+      <PageIntro label="Nosotros" title={siteContent.about.heading} emphasis="" description={siteContent.about.intro} />
       <section className="section story-section">
         <div className="container story-grid">
           <div className="story-image"><img alt="Interior residencial de inspiración para diseño y arquitectura" loading="lazy" src={photoSet.interior} /><span>Espacios con potencial</span></div>
@@ -89,13 +81,13 @@ export function AboutPage() {
             <span className="eyebrow">Nuestra historia</span>
             <h2>Un espacio puede ser<br /><em>el comienzo de algo</em></h2>
             <p>Mi interés por la arquitectura y mi formación en decoración de interiores me enseñaron a ver el potencial de cada espacio. Hace ocho años llevé esa mirada al mundo inmobiliario, y de esa experiencia nació MAB Real Estate &amp; More.</p>
-            <p>Lo que nos distingue es cómo seguimos presentes después de la firma. Además de acompañarte en la compra, venta o alquiler, administramos, mantenemos y renovamos tu propiedad. Así, estés en República Dominicana o vivas en el exterior, cuentas con un equipo local que cuida tu inversión.</p>
+            <p>{siteContent.about.story}</p>
             <div className="signature"><span className="signature-line" /><div><strong>America Burgos</strong><span>Advisor · MAB REAL ESTATE RD</span></div></div>
           </div>
         </div>
       </section>
-      <section className="mission-section"><div className="container mission-grid"><article><Target /><span className="eyebrow eyebrow-gold">Nuestra misión</span><h2>Servicio con propósito</h2><p>Brindar soluciones inmobiliarias integrales con profesionalismo, ética y compromiso, creando relaciones de confianza y contribuyendo al crecimiento patrimonial de nuestros clientes.</p></article><article><Compass /><span className="eyebrow eyebrow-gold">Nuestra visión</span><h2>Confianza que inspira</h2><p>Ser una empresa inmobiliaria referente en la República Dominicana, reconocida por la excelencia de nuestro servicio, la innovación y la confianza que inspiramos en cada cliente.</p></article></div></section>
-      <section className="section values-section"><div className="container"><div className="section-heading"><div><span className="eyebrow">Lo que nos guía</span><h2>Nuestros valores,<br /><em>en cada detalle</em></h2></div></div><div className="values-grid">{values.map(([title, detail]) => <article key={title}><h3>{title}</h3><p>{detail}</p></article>)}</div></div></section>
+      <section className="mission-section"><div className="container mission-grid"><article><Target /><span className="eyebrow eyebrow-gold">Nuestra misión</span><h2>Servicio con propósito</h2><p>{siteContent.about.mission}</p></article><article><Compass /><span className="eyebrow eyebrow-gold">Nuestra visión</span><h2>Confianza que inspira</h2><p>{siteContent.about.vision}</p></article></div></section>
+      <section className="section values-section"><div className="container"><div className="section-heading"><div><span className="eyebrow">Lo que nos guía</span><h2>Nuestros valores,<br /><em>en cada detalle</em></h2></div></div><div className="values-grid">{siteContent.about.values.map(({ title, detail }) => <article key={title}><h3>{title}</h3><p>{detail}</p></article>)}</div></div></section>
     </>
   );
 }
@@ -128,6 +120,7 @@ export function AdvisorsPage() {
 
 function ContactRequestForm() {
   const [feedback, setFeedback] = useState('');
+  const { siteContent } = useCatalog();
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -140,7 +133,7 @@ function ContactRequestForm() {
       `Motivo: ${data.get('reason')}.`,
       `Mensaje: ${data.get('message')}`,
     ].join('\n');
-    window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${siteContent.company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setFeedback('Confirma el envío desde tu aplicación de correo.');
   };
 
@@ -159,6 +152,8 @@ function ContactRequestForm() {
 }
 
 export function ContactPage() {
+  const { siteContent } = useCatalog();
+  const contact = { ...company, ...siteContent.company };
   return (
     <>
       <PageIntro label="Contacto" title="Contáctanos" emphasis="" description="Cuéntanos qué necesitas. Nuestro equipo está disponible para orientarte en tus planes inmobiliarios." />
@@ -166,18 +161,19 @@ export function ContactPage() {
         <div className="contact-details">
           <h2>Una conversación<br /><em>puede ser el inicio</em></h2>
           <p>Llámanos, escríbenos o déjanos tu consulta. Nuestro equipo te responderá pronto.</p>
-          <a className="contact-detail" href={`tel:+${company.whatsapp}`}><span><PhoneCall /></span><div><small>Llámanos</small><strong>+1 (849) 405-0440</strong></div></a>
-          <a className="contact-detail" href={`mailto:${company.email}`}><span><Mail /></span><div><small>Correo electrónico</small><strong>{company.email}</strong></div></a>
+          <a className="contact-detail" href={`tel:+${contact.whatsapp}`}><span><PhoneCall /></span><div><small>Llámanos</small><strong>{formatPhone(contact.whatsapp)}</strong></div></a>
+          <a className="contact-detail" href={`mailto:${contact.email}`}><span><Mail /></span><div><small>Correo electrónico</small><strong>{contact.email}</strong></div></a>
           <div className="contact-social">
             <span><Users /></span>
             <div>
               <small>Síguenos</small>
               <div className="contact-social-links">
-                <a aria-label={`Instagram ${company.instagramLabel}`} href={company.instagram} rel="noreferrer" target="_blank"><Instagram size={19} /></a>
+                <a aria-label={`Instagram ${contact.instagramLabel}`} href={contact.instagram} rel="noreferrer" target="_blank"><Instagram size={19} /></a>
               </div>
             </div>
           </div>
-          <div className="contact-detail contact-static"><span><Clock3 /></span><div><small>Horario de atención</small><strong>24/7</strong></div></div>
+          <div className="contact-detail contact-static"><span><Clock3 /></span><div><small>Horario de atención</small><strong>{contact.hours}</strong></div></div>
+          <div className="contact-detail contact-static"><span><MapPin /></span><div><small>Dirección</small><strong>{contact.address}</strong></div></div>
         </div>
         <ContactRequestForm />
       </div></section>
@@ -232,15 +228,20 @@ const legalContent = {
 };
 
 export function LegalPage({ kind }: { kind: keyof typeof legalContent }) {
+  const { siteContent } = useCatalog();
   const content = legalContent[kind];
+  const sections = content.sections.map(([heading, body]) => [
+    heading,
+    body.replaceAll('Contacto@mabrealestaterd.com', siteContent.company.email),
+  ]);
   return (
     <>
       <PageIntro label={content.label} title={content.title} emphasis={content.emphasis} description={content.description} />
       <section className="section legal-section">
         <div className="container legal-copy">
           <h2>{content.label}</h2>
-          {content.sections.map(([heading, body]) => <section className="policy-section" key={heading}><h3>{heading}</h3><p>{body}</p></section>)}
-          <p className="policy-contact">¿Tienes alguna duda? Escríbenos a <a href="mailto:Contacto@mabrealestaterd.com">Contacto@mabrealestaterd.com</a>.</p>
+          {sections.map(([heading, body]) => <section className="policy-section" key={heading}><h3>{heading}</h3><p>{body}</p></section>)}
+          <p className="policy-contact">¿Tienes alguna duda? Escríbenos a <a href={`mailto:${siteContent.company.email}`}>{siteContent.company.email}</a>.</p>
         </div>
       </section>
     </>

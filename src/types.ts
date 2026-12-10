@@ -29,6 +29,7 @@ export interface Property {
 
 export interface AdminProperty extends Property {
   status: 'draft' | 'published';
+  ownerEmail?: string;
 }
 
 export interface Advisor {
@@ -44,6 +45,50 @@ export interface Advisor {
   whatsapp?: string;
   image: string;
   recentPropertySlugs: string[];
+}
+
+export interface AdminAdvisor extends Advisor {
+  active: boolean;
+}
+
+export interface AdminSession {
+  email: string;
+  name: string;
+  role: 'admin' | 'advisor';
+}
+
+export interface SiteContent {
+  hero: {
+    kicker: string;
+    title: string;
+    emphasis: string;
+    description: string;
+  };
+  company: {
+    email: string;
+    whatsapp: string;
+    instagram: string;
+    instagramLabel: string;
+    hours: string;
+    address: string;
+  };
+  about: {
+    heading: string;
+    intro: string;
+    story: string;
+    mission: string;
+    vision: string;
+    values: Array<{ title: string; detail: string }>;
+  };
+  services: {
+    intro: string;
+    groups: Array<{
+      category: string;
+      intro: string;
+      items: Array<{ title: string; detail: string }>;
+    }>;
+  };
+  categories: Array<{ label: string; type: string; image: string }>;
 }
 
 export interface SearchFilters {

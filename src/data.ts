@@ -1,4 +1,5 @@
 import type { Advisor, Property } from './types';
+import { defaultSiteContent } from './siteContent';
 
 export const company = {
   name: 'MAB REAL ESTATE RD',
@@ -421,50 +422,8 @@ const previewAdvisors: Advisor[] = [
 
 export const advisors: Advisor[] = import.meta.env.DEV ? previewAdvisors : [];
 
-export const services = [
-  {
-    category: 'Servicios inmobiliarios',
-    icon: 'building',
-    intro: 'Acompañamiento claro y cercano en cada etapa de tu operación.',
-    items: [
-      ['Compra y venta', 'Asesoría para explorar oportunidades y avanzar con claridad en la compra o venta de una propiedad.'],
-      ['Alquiler residencial', 'Apoyo para encontrar una opción de alquiler que se ajuste a tus necesidades.'],
-      ['Alquiler vacacional', 'Orientación para estadías vacacionales y gestión de propiedades de temporada.'],
-      ['Promoción de proyectos', 'Presentación comercial de proyectos inmobiliarios con información autorizada.'],
-    ],
-  },
-  {
-    category: 'Asesoría y administración',
-    icon: 'compass',
-    intro: 'Soluciones para cuidar, planificar y hacer crecer tu inversión.',
-    items: [
-      ['Administración de propiedades', 'Seguimiento local y coordinación de servicios para propiedades confiadas a MAB.'],
-      ['Inversiones inmobiliarias', 'Orientación personalizada para evaluar alternativas de inversión inmobiliaria.'],
-      ['Tasación y asesoría', 'Acompañamiento para comprender el valor y las posibilidades de un inmueble.'],
-      ['Asesoría legal inmobiliaria', 'Orientación para identificar los pasos y profesionales que requiere cada proceso.'],
-    ],
-  },
-  {
-    category: 'Diseño, mantenimiento y renovación',
-    icon: 'sparkles',
-    intro: 'Cuidado integral del inmueble antes, durante y después de una operación.',
-    items: [
-      ['Diseño de interiores', 'Ideas de diseño que ayudan a aprovechar mejor el potencial de cada espacio.'],
-      ['Mantenimiento y reparaciones', 'Coordinación de trabajos de pintura, plomería, electricidad y reparación de filtraciones.'],
-      ['Ebanistería y mejoramiento', 'Mejoras y trabajos de ebanistería para renovar y mantener propiedades.'],
-      ['Aires acondicionados inteligentes', 'Información sobre soluciones de climatización para inmuebles.'],
-    ],
-  },
-];
-
-export const categories = [
-  { label: 'Apartamentos', type: 'Apartamento', image: photos.apartment },
-  { label: 'Casas', type: 'Casa', image: photos.home },
-  { label: 'Villas', type: 'Villa', image: photos.villa },
-  { label: 'Terrenos', type: 'Terreno', image: photos.terrace },
-  { label: 'Locales comerciales', type: 'Local comercial', image: photos.office },
-  { label: 'Proyectos en planos', type: 'Proyectos en planos', image: photos.tower },
-];
+export const services = defaultSiteContent.services.groups;
+export const categories = defaultSiteContent.categories;
 
 export function formatPrice(property: Property) {
   const symbol = property.currency === 'DOP' ? 'RD$' : 'US$';
@@ -473,6 +432,14 @@ export function formatPrice(property: Property) {
   }).format(property.price);
   const suffix = property.period ? ` / ${property.period}` : '';
   return `${symbol}${amount}${suffix}`;
+}
+
+export function formatPhone(value: string) {
+  const digits = value.replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('1')) {
+    return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+  }
+  return digits ? `+${digits}` : value;
 }
 
 export function whatsappUrl(message: string, phone = company.whatsapp) {

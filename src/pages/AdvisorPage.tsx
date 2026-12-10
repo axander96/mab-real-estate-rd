@@ -7,7 +7,8 @@ import type { Property } from '../types';
 
 export function AdvisorPage() {
   const { slug } = useParams();
-  const { advisors, properties } = useCatalog();
+  const { advisors, properties, siteContent } = useCatalog();
+  const contact = { ...company, ...siteContent.company };
   const advisor = advisors.find((item) => item.slug === slug);
 
   if (!advisor) {
@@ -44,13 +45,13 @@ export function AdvisorPage() {
             <div className="advisor-contact-actions">
               <a
                 className="button button-whatsapp"
-                href={whatsappUrl(`Hola, quisiera comunicarme con ${advisor.name} para recibir orientación inmobiliaria.`)}
+                href={whatsappUrl(`Hola, quisiera comunicarme con ${advisor.name} para recibir orientación inmobiliaria.`, advisor.whatsapp || contact.whatsapp)}
                 rel="noreferrer"
                 target="_blank"
               >
                 Contactar por WhatsApp
               </a>
-              <a className="button button-outline" href={`mailto:${advisor.email ?? company.email}?subject=${encodeURIComponent(`Consulta para ${advisor.name}`)}`}>
+              <a className="button button-outline" href={`mailto:${advisor.email ?? contact.email}?subject=${encodeURIComponent(`Consulta para ${advisor.name}`)}`}>
                 Enviar correo
               </a>
             </div>

@@ -1,7 +1,8 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { errorResponse, type Env } from '../_lib';
+import { errorResponse, type AdminContextData, type Env } from '../_lib';
 
-export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
+export const onRequest: PagesFunction<Env, string, AdminContextData> = async (context) => {
+  const { request, env } = context;
   if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
     const origin = request.headers.get('Origin');
     if (origin !== new URL(request.url).origin) {
@@ -18,10 +19,15 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
   const assertion = request.headers.get('CF-Access-Jwt-Assertion');
   if (!assertion) return errorResponse('Autenticación requerida.', 401);
 
+  let email: string;
   try {
     const issuer = `https://${teamDomain}`;
     const keys = createRemoteJWKSet(new URL(`${issuer}/cdn-cgi/access/certs`));
-    await jwtVerify(assertion, keys, { issuer, audience });
+    const { payload } = await jwtVerify(assertion, keys, { issuer, audience });
+    if (typeof payload.email !== 'string' || !payload.email.trim()) {
+      return errorResponse('La sesión no contiene un correo verificado.', 401);
+    }
+    email = payload.email.trim().toLowerCase();
   } catch (error) {
     if (error instanceof TypeError) {
       console.error('Unable to reach Cloudflare Access keys', error);
@@ -31,5 +37,16 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
     return errorResponse('La sesión de Cloudflare Access no es válida.', 401);
   }
 
-  return next();
+  try {
+    const member = await env.DB.prepare(
+      'SELECT email, name, role FROM team_members WHERE email = ? COLLATE NOCASE AND active = 1',
+    ).bind(email).first<{ email: string; name: string; role: 'admin' | 'advisor' }>();
+    if (!member) return errorResponse('Tu correo no tiene acceso activo al panel.', 403);
+    context.data.identity = { email: member.email.toLowerCase(), name: member.name, role: member.role };
+  } catch (error) {
+    console.error('Unable to resolve the authenticated team member', error);
+    return errorResponse('No se pudo comprobar el permiso del usuario.', 503);
+  }
+
+  return context.next();
 };

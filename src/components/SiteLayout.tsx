@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Clock3, Instagram, Mail, MapPin, Menu, PhoneCall, UserRoundCog, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CookieNotice } from './CookieNotice';
-import { company, whatsappUrl } from '../data';
+import { company, formatPhone, whatsappUrl } from '../data';
+import { useCatalog } from '../CatalogContext';
 
 const cookiePreferenceKey = 'mab-cookie-preference-v1';
 
@@ -32,6 +33,8 @@ export function SiteLayout() {
   const [cookieLoaded, setCookieLoaded] = useState(false);
   const [cookieError, setCookieError] = useState('');
   const location = useLocation();
+  const { siteContent } = useCatalog();
+  const contact = { ...company, ...siteContent.company };
 
   useEffect(() => {
     try {
@@ -61,7 +64,7 @@ export function SiteLayout() {
       <div className="topline">
         <div className="container topline-inner">
           <span>Soluciones inmobiliarias en República Dominicana</span>
-          <a href={`mailto:${company.email}`}>{company.email}</a>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
         </div>
       </div>
       <header className="site-header">
@@ -110,9 +113,9 @@ export function SiteLayout() {
               Asesoría inmobiliaria y acompañamiento cercano para cuidar tu inversión en República Dominicana.
             </p>
             <a
-              aria-label={`Instagram ${company.instagramLabel}`}
+              aria-label={`Instagram ${contact.instagramLabel}`}
               className="footer-social"
-              href={company.instagram}
+              href={contact.instagram}
               rel="noreferrer"
               target="_blank"
               title="Instagram"
@@ -122,16 +125,16 @@ export function SiteLayout() {
           </div>
           <div className="footer-column">
             <h3>Contacto</h3>
-            <a className="footer-contact-item" href={`mailto:${company.email}`}>
+            <a className="footer-contact-item" href={`mailto:${contact.email}`}>
               <Mail aria-hidden="true" size={15} />
-              <span>{company.email}</span>
+              <span>{contact.email}</span>
             </a>
-            <a className="footer-contact-item" href={whatsappUrl('Hola, quisiera contactar a MAB REAL ESTATE RD.')} rel="noreferrer" target="_blank">
+            <a className="footer-contact-item" href={whatsappUrl('Hola, quisiera contactar a MAB REAL ESTATE RD.', contact.whatsapp)} rel="noreferrer" target="_blank">
               <PhoneCall aria-hidden="true" size={15} />
-              <span>+1 (849) 405-0440</span>
+              <span>{formatPhone(contact.whatsapp)}</span>
             </a>
-            <span className="footer-contact-item"><Clock3 aria-hidden="true" size={15} /><span>{company.hours}</span></span>
-            <span className="footer-contact-item"><MapPin aria-hidden="true" size={15} /><span>Gurabo, Santiago, Rep. Dom.</span></span>
+            <span className="footer-contact-item"><Clock3 aria-hidden="true" size={15} /><span>{contact.hours}</span></span>
+            <span className="footer-contact-item"><MapPin aria-hidden="true" size={15} /><span>{contact.address}</span></span>
           </div>
           <div className="footer-column">
             <h3>Información</h3>
