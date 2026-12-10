@@ -6,10 +6,20 @@ type SocialLinksProps = {
   className: string;
 };
 
-function TikTokMark() {
+function TikTokMark({ size = 19 }: { size?: number | string }) {
   return (
-    <svg aria-hidden="true" fill="currentColor" height="19" viewBox="0 0 24 24" width="19">
-      <path d="M19.589 6.686a4.793 4.793 0 0 1-3.77-4.07V2h-3.54v13.67a2.896 2.896 0 0 1-2.9 2.9 2.9 2.9 0 1 1 2.9-2.9v-3.54a6.44 6.44 0 1 0 6.44 6.44V9.6a8.26 8.26 0 0 0 4.84 1.56V7.62a4.8 4.8 0 0 1-3.97-.934Z" />
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height={size}
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="18"
+      viewBox="70 34 205 246"
+      width={size}
+    >
+      <path d="M178 41 H218 V57 C218 78 238 92 267 92 V131 C248 131 231 126 218 119 V214 C218 250 190 273 155 273 C119 273 77 247 77 214 C77 176 108 145 149 141 V180 C129 183 116 197 116 214 C116 231 130 244 148 244 C166 244 178 231 178 214 Z" />
     </svg>
   );
 }
