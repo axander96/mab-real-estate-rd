@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Clock3, Compass, Mail, MapPin, Paintbrush,
+  ArrowRight, ArrowUpRight, Building2, Clock3, Compass, Mail, MapPin, Paintbrush,
   PhoneCall, ShieldCheck, Sparkles, Target, Users, Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -175,6 +175,7 @@ export function ContactPage() {
           </div>}
           <div className="contact-detail contact-static"><span><Clock3 /></span><div><small>Horario de atención</small><strong>{contact.hours}</strong></div></div>
           <div className="contact-detail contact-static"><span><MapPin /></span><div><small>Dirección</small><strong>{contact.address}</strong></div></div>
+          <div className="contact-detail contact-static"><span><Building2 /></span><div><small>RNC</small><strong>133627711</strong></div></div>
         </div>
         <ContactRequestForm />
       </div></section>

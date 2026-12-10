@@ -113,6 +113,7 @@ export function SiteLayout() {
             <p>
               Asesoría inmobiliaria y acompañamiento cercano para cuidar tu inversión en República Dominicana.
             </p>
+            <p className="footer-slogan">#TuInversiónEnBuenasManos</p>
             <SocialLinks className="footer-socials" company={contact} />
           </div>
           <div className="footer-column">

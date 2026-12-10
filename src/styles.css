@@ -198,6 +198,7 @@ h1, h2, h3, p { margin-top: 0; }
 .site-footer .brand-logo { padding: 0; background: transparent; }
 .site-footer .brand-name { color: #fff; }
 .footer-about p { max-width: 265px; margin: 0 0 18px; color: #a7b6bf; font-size: 10px; line-height: 1.8; }
+.footer-about .footer-slogan { margin-top: -10px; color: #dfc58e; font-size: 11px; font-weight: 700; }
 .footer-socials { display: flex; flex-wrap: wrap; gap: 14px; }
 .footer-socials a { display: inline-flex; align-items: center; color: #dfc58e; transition: color .2s ease, transform .2s ease; }
 .footer-socials a:hover { transform: translateY(-2px); color: #fff; }
