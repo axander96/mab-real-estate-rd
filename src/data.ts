@@ -8,7 +8,7 @@ export const company = {
   email: 'Contacto@mabrealestaterd.com',
   instagram: 'https://www.instagram.com/mabrealestate.rd/',
   instagramLabel: '@mabrealestate.rd',
-  domain: 'https://mabrealestaterd.com',
+  domain: 'https://www.mabrealestaterd.com',
   hours: 'Atención 24/7',
 };
 

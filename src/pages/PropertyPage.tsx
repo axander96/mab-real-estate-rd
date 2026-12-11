@@ -158,7 +158,9 @@ export function PropertyPage() {
   });
   const advisorName = advisor?.name ?? property.advisorName ?? company.name;
   const advisorWhatsapp = advisor?.whatsapp ?? property.advisorWhatsapp ?? contact.whatsapp;
-  const whatsappMessage = `Hola, ${advisorName}. Me interesa ${property.title} (${property.reference}).`;
+  const propertyUrl = new URL(`/propiedades/${encodeURIComponent(property.slug)}`, company.domain).toString();
+  const includePropertyLink = (message: string) => `${message}\n\n${propertyUrl}`;
+  const whatsappMessage = includePropertyLink(`Hola, ${advisorName}. Me interesa ${property.title} (${property.reference}).`);
   const advisorWhatsappUrl = whatsappUrl(whatsappMessage, advisorWhatsapp);
 
   const share = async () => {
@@ -250,7 +252,7 @@ export function PropertyPage() {
                 <h3>¿Te interesa este inmueble?</h3>
                 <p>Contacta directamente al asesor que gestiona esta propiedad.</p>
                 <div className="property-agent-actions">
-                  <a className="property-agent-action property-agent-whatsapp" href={whatsappUrl(`Hola, quisiera hablar con ${advisorName} sobre ${property.title} (${property.reference}).`, advisorWhatsapp)} rel="noreferrer" target="_blank">
+                  <a className="property-agent-action property-agent-whatsapp" href={whatsappUrl(includePropertyLink(`Hola, quisiera hablar con ${advisorName} sobre ${property.title} (${property.reference}).`), advisorWhatsapp)} rel="noreferrer" target="_blank">
                     WhatsApp
                   </a>
                   <a className="property-agent-action property-agent-call" href={`tel:+${advisorWhatsapp.replace(/\D/g, '')}`}>
@@ -265,7 +267,7 @@ export function PropertyPage() {
               <div className="contact-card">
                 <h3>¿Te interesa este inmueble?</h3>
                 <p>Comunícate con MAB para recibir orientación sobre esta propiedad.</p>
-                <a className="button button-whatsapp button-full" href={whatsappUrl(`Hola, MAB REAL ESTATE RD. ${property.title} (${property.reference}) me interesa.`, contact.whatsapp)} rel="noreferrer" target="_blank">WhatsApp</a>
+                <a className="button button-whatsapp button-full" href={whatsappUrl(includePropertyLink(`Hola, MAB REAL ESTATE RD. ${property.title} (${property.reference}) me interesa.`), contact.whatsapp)} rel="noreferrer" target="_blank">WhatsApp</a>
               </div>
             )}
             <InquiryForm property={property} />

@@ -59,4 +59,5 @@ Las variables de Access son de servidor y no deben llevar prefijo `VITE_`. La ad
 
 - Los datos de los formularios se almacenan para atender la solicitud y solo el personal administrador autorizado puede verlos. La política de privacidad explica su uso y conservación.
 - Las imágenes decorativas se sirven desde Unsplash. Google Tag Manager (`GTM-TNT5FP7G`) y Google Analytics solo se cargan después de aceptar la analítica en el aviso; si se rechaza, el contenedor no se carga. Mantener las políticas de cookies y privacidad alineadas con esta configuración.
+- Los mensajes de WhatsApp de las fichas incluyen el enlace público de la propiedad; Cloudflare Pages entrega metadatos Open Graph a los rastreadores para mostrar su imagen y título.
 - No cargar datos ni fotografías de propiedades sin verificar su autorización.
