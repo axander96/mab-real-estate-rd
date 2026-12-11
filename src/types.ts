@@ -55,6 +55,7 @@ export interface AdminSession {
   email: string;
   name: string;
   role: 'admin' | 'advisor';
+  image?: string;
 }
 
 export interface SiteContent {

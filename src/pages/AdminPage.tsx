@@ -56,11 +56,15 @@ export function AdminPage() {
     <div className={`admin-shell admin-shell-${session.role}`}>
       <aside className="admin-sidebar">
         <Link aria-label="MAB, inicio del panel" className="admin-brand" to="/admin">
-          <span className="admin-brand-mark">MAB</span>
+          <img alt="" className="admin-brand-logo" src="/mab-logo-white.png" />
           <span><strong>REAL ESTATE RD</strong><small>Panel de gestión</small></span>
         </Link>
         <div className="admin-user-card">
-          <span className="admin-user-avatar">{session.name.trim().charAt(0).toUpperCase()}</span>
+          {session.image ? (
+            <img alt="" className="admin-user-avatar admin-user-avatar-photo" src={session.image} />
+          ) : (
+            <span className="admin-user-avatar">{session.name.trim().charAt(0).toUpperCase()}</span>
+          )}
           <span><strong>{session.name}</strong><small>{session.role === 'admin' ? 'Administrador' : 'Asesor'}</small></span>
         </div>
         <span className="admin-nav-label">MENÚ PRINCIPAL</span>
