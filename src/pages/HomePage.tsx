@@ -5,12 +5,14 @@ import { PropertySearch } from '../components/PropertySearch';
 import { AdvisorCard } from '../components/AdvisorCard';
 import { company, photoSet, whatsappUrl } from '../data';
 import { useCatalog } from '../CatalogContext';
-import type { SearchFilters } from '../types';
+import { HOME_PROPERTY_LIMIT, type SearchFilters } from '../types';
 
 export function HomePage() {
   const navigate = useNavigate();
   const { advisors, properties, siteContent, error: catalogError, loading } = useCatalog();
-  const featuredProperties = properties.filter((property) => property.featured).slice(0, 6);
+  const fixedProperties = properties.filter((property) => property.featured);
+  const recentProperties = properties.filter((property) => !property.featured);
+  const featuredProperties = [...fixedProperties, ...recentProperties].slice(0, HOME_PROPERTY_LIMIT);
   const goToSearch = (filters: SearchFilters) => {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => value && params.set(key, value));

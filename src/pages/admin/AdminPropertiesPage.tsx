@@ -349,7 +349,7 @@ export function AdminPropertiesPage() {
                   selectedImages={galleryText.split('\n').map((url) => url.trim()).filter(Boolean)}
                 />
               </div>
-              {session.role === 'admin' && <div className="admin-featured-wrap"><label className="admin-featured"><input checked={form.featured} onChange={(event) => setField('featured', event.target.checked)} type="checkbox" /> Destacar en la página de inicio</label><small>Se mostrarán hasta 6 propiedades destacadas, comenzando por las publicadas más recientemente.</small></div>}
+              {session.role === 'admin' && <div className="admin-featured-wrap"><label className="admin-featured"><input checked={form.featured} onChange={(event) => setField('featured', event.target.checked)} type="checkbox" /> Fijar en la página de inicio</label><small>Las propiedades fijadas permanecen; los espacios restantes se completan con las más recientes. Máximo 6 fijas.</small></div>}
             </div>
 
             <div className="admin-form-actions">

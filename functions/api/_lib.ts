@@ -1,4 +1,4 @@
-import type { AdminAdvisor, AdminProperty, AdminSession, Operation, Currency, SiteContent } from '../../src/types';
+import { HOME_PROPERTY_LIMIT, type AdminAdvisor, type AdminProperty, type AdminSession, type Operation, type Currency, type SiteContent } from '../../src/types';
 import { defaultSiteContent } from '../../src/siteContent';
 
 export type ListingStatus = AdminProperty['status'];
@@ -155,7 +155,7 @@ export async function readPropertyRows(
   }
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
   const { results } = await db.prepare(
-    `SELECT id, data_json, status, owner_email FROM properties ${where} ORDER BY created_at DESC`,
+    `SELECT id, data_json, status, owner_email FROM properties ${where} ORDER BY COALESCE(published_at, created_at) DESC`,
   ).bind(...values).all<{ id: string; data_json: string; status: ListingStatus; owner_email: string | null }>();
   return results.map(({ id, data_json, status: rowStatus, owner_email }) => ({
     ...JSON.parse(data_json) as Omit<AdminProperty, 'status'>,
@@ -163,6 +163,19 @@ export async function readPropertyRows(
     status: rowStatus,
     ...(owner_email && { ownerEmail: owner_email }),
   }));
+}
+
+export async function hasHomepagePropertySlot(db: D1Database, excludingId?: string): Promise<boolean> {
+  const statement = excludingId
+    ? db.prepare(
+      "SELECT COUNT(*) AS total FROM properties WHERE status = 'published' AND json_extract(data_json, '$.featured') = 1 AND id <> ?",
+    ).bind(excludingId)
+    : db.prepare(
+      "SELECT COUNT(*) AS total FROM properties WHERE status = 'published' AND json_extract(data_json, '$.featured') = 1",
+    );
+  const result = await statement.first<{ total: number }>();
+  if (!result) throw new Error('Homepage property count query returned no result.');
+  return result.total < HOME_PROPERTY_LIMIT;
 }
 
 export async function readSiteContent(db: D1Database): Promise<SiteContent> {

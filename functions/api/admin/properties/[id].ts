@@ -1,4 +1,4 @@
-import { errorResponse, isRecord, json, parseProperty, type AdminContextData, type Env } from '../../_lib';
+import { errorResponse, hasHomepagePropertySlot, isRecord, json, parseProperty, type AdminContextData, type Env } from '../../_lib';
 
 export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async ({ request, env, params, data }) => {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
@@ -60,12 +60,22 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
 
   const parsed = parseProperty(propertyBody, id, ownerEmail);
   if (!parsed) return errorResponse('Revisa los campos obligatorios de la propiedad.', 400);
+  if (data.identity.role === 'admin' && parsed.status === 'published' && parsed.property.featured) {
+    try {
+      if (!await hasHomepagePropertySlot(env.DB, id)) {
+        return errorResponse('Ya hay 6 propiedades fijas en la página de inicio. Desmarca una antes de fijar otra.', 409);
+      }
+    } catch (error) {
+      console.error('Unable to verify homepage property limit', error);
+      return errorResponse('No se pudo validar el espacio disponible en la página de inicio.', 503);
+    }
+  }
   const now = new Date().toISOString();
 
   try {
     const result = await env.DB.prepare(
-      'UPDATE properties SET slug = ?, title = ?, reference = ?, status = ?, data_json = ?, owner_email = ?, updated_at = ? WHERE id = ?',
-    ).bind(parsed.property.slug, parsed.property.title, parsed.property.reference, parsed.status, JSON.stringify(parsed.property), ownerEmail ?? null, now, id).run();
+      "UPDATE properties SET slug = ?, title = ?, reference = ?, status = ?, data_json = ?, owner_email = ?, updated_at = ?, published_at = CASE WHEN ? = 'published' THEN COALESCE(published_at, ?) ELSE NULL END WHERE id = ?",
+    ).bind(parsed.property.slug, parsed.property.title, parsed.property.reference, parsed.status, JSON.stringify(parsed.property), ownerEmail ?? null, now, parsed.status, now, id).run();
     if (!result.meta.changes) return errorResponse('La propiedad no existe.', 404);
     return json(parsed.property);
   } catch (error) {

@@ -1,5 +1,6 @@
 export type Operation = 'Venta' | 'Alquiler' | 'Vacacional';
 export type Currency = 'DOP' | 'USD';
+export const HOME_PROPERTY_LIMIT = 6;
 
 export interface Property {
   id: string;

@@ -1,4 +1,4 @@
-import { errorResponse, isRecord, json, parseProperty, readPropertyRows, type AdminContextData, type Env } from '../_lib';
+import { errorResponse, hasHomepagePropertySlot, isRecord, json, parseProperty, readPropertyRows, type AdminContextData, type Env } from '../_lib';
 
 export const onRequestGet: PagesFunction<Env, string, AdminContextData> = async ({ env, data }) => {
   try {
@@ -54,12 +54,22 @@ export const onRequestPost: PagesFunction<Env, string, AdminContextData> = async
   const id = crypto.randomUUID();
   const parsed = parseProperty(propertyBody, id, ownerEmail);
   if (!parsed) return errorResponse('Revisa los campos obligatorios de la propiedad.', 400);
+  if (data.identity.role === 'admin' && parsed.status === 'published' && parsed.property.featured) {
+    try {
+      if (!await hasHomepagePropertySlot(env.DB)) {
+        return errorResponse('Ya hay 6 propiedades fijas en la página de inicio. Desmarca una antes de fijar otra.', 409);
+      }
+    } catch (error) {
+      console.error('Unable to verify homepage property limit', error);
+      return errorResponse('No se pudo validar el espacio disponible en la página de inicio.', 503);
+    }
+  }
 
   const now = new Date().toISOString();
   try {
     await env.DB.prepare(
-      'INSERT INTO properties (id, slug, title, reference, status, data_json, owner_email, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    ).bind(id, parsed.property.slug, parsed.property.title, parsed.property.reference, parsed.status, JSON.stringify(parsed.property), ownerEmail ?? null, now, now).run();
+      'INSERT INTO properties (id, slug, title, reference, status, data_json, owner_email, created_at, updated_at, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    ).bind(id, parsed.property.slug, parsed.property.title, parsed.property.reference, parsed.status, JSON.stringify(parsed.property), ownerEmail ?? null, now, now, parsed.status === 'published' ? now : null).run();
     return json(parsed.property, 201);
   } catch (error) {
     console.error('Unable to create property', error);
