@@ -58,5 +58,5 @@ Las variables de Access son de servidor y no deben llevar prefijo `VITE_`. La ad
 ## Consideraciones
 
 - Los datos de los formularios se almacenan para atender la solicitud y solo el personal administrador autorizado puede verlos. La política de privacidad explica su uso y conservación.
-- Las imágenes decorativas se sirven desde Unsplash. Revisar la política de cookies y privacidad antes de agregar analítica u otras tecnologías de seguimiento.
+- Las imágenes decorativas se sirven desde Unsplash. Google Tag Manager (`GTM-TNT5FP7G`) y Google Analytics solo se cargan después de aceptar la analítica en el aviso; si se rechaza, el contenedor no se carga. Mantener las políticas de cookies y privacidad alineadas con esta configuración.
 - No cargar datos ni fotografías de propiedades sin verificar su autorización.

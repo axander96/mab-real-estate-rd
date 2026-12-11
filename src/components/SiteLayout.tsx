@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Clock3, Mail, MapPin, Menu, PhoneCall, UserRoundCog, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CookieNotice } from './CookieNotice';
@@ -6,7 +6,68 @@ import { SocialLinks } from './SocialLinks';
 import { company, formatPhone, whatsappUrl } from '../data';
 import { useCatalog } from '../CatalogContext';
 
-const cookiePreferenceKey = 'mab-cookie-preference-v1';
+const cookiePreferenceKey = 'mab-cookie-preference-v2';
+const googleTagManagerId = 'GTM-TNT5FP7G';
+
+declare global {
+  interface Window {
+    dataLayer?: Array<unknown[] | Record<string, unknown>>;
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+function updateAnalyticsConsent(granted: boolean) {
+  window.gtag?.('consent', 'update', {
+    analytics_storage: granted ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  });
+}
+
+function clearAnalyticsCookies() {
+  for (const cookie of document.cookie.split(';')) {
+    const name = cookie.split('=')[0]?.trim();
+    if (!name || (name !== '_ga' && !name.startsWith('_ga_'))) continue;
+    document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
+    document.cookie = `${name}=; Max-Age=0; path=/; Domain=.mabrealestaterd.com; SameSite=Lax`;
+  }
+}
+
+function loadGoogleTagManager() {
+  if (!/^GTM-[A-Z0-9]+$/.test(googleTagManagerId)) {
+    console.error('The Google Tag Manager container ID is invalid.');
+    return false;
+  }
+
+  window.dataLayer ??= [];
+  window.gtag ??= (...args) => window.dataLayer?.push(args);
+
+  const isFirstLoad = !document.querySelector('script[data-mab-gtm="true"]');
+  if (isFirstLoad) {
+    window.gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+    window.gtag('js', new Date());
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.dataset.mabGtm = 'true';
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(googleTagManagerId)}`;
+    script.onerror = () => {
+      console.error('Unable to load the Google Tag Manager container.');
+      script.remove();
+    };
+    document.head.append(script);
+  }
+
+  updateAnalyticsConsent(true);
+  return isFirstLoad;
+}
 
 const links = [
   ['Propiedades', '/propiedades'],
@@ -32,27 +93,57 @@ export function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cookieVisible, setCookieVisible] = useState(false);
   const [cookieLoaded, setCookieLoaded] = useState(false);
+  const [cookiePreference, setCookiePreference] = useState<'accepted' | 'rejected' | null>(null);
   const [cookieError, setCookieError] = useState('');
   const location = useLocation();
+  const analyticsPagePath = useRef<string | null>(null);
   const { siteContent } = useCatalog();
   const contact = { ...company, ...siteContent.company };
 
   useEffect(() => {
     try {
-      const preference = window.localStorage.getItem(cookiePreferenceKey);
-      setCookieVisible(preference !== 'accepted' && preference !== 'rejected');
+      const savedPreference = window.localStorage.getItem(cookiePreferenceKey);
+      if (savedPreference === 'accepted' || savedPreference === 'rejected') {
+        setCookiePreference(savedPreference);
+        setCookieVisible(false);
+      } else {
+        setCookiePreference(null);
+        setCookieVisible(true);
+      }
     } catch (error) {
       if (!(error instanceof DOMException)) throw error;
+      setCookiePreference(null);
       setCookieVisible(true);
-      setCookieError('No pudimos leer la preferencia guardada. Puedes continuar y volver a aceptar el aviso.');
+      setCookieError('No pudimos leer tu preferencia guardada. Puedes elegir de nuevo.');
     } finally {
       setCookieLoaded(true);
     }
   }, []);
 
+  useEffect(() => {
+    if (!cookieLoaded) return;
+    const pagePath = `${location.pathname}${location.search}`;
+    if (cookiePreference === 'accepted') {
+      const isFirstLoad = loadGoogleTagManager();
+      if (!isFirstLoad && analyticsPagePath.current !== pagePath) {
+        window.gtag?.('event', 'page_view', {
+          page_path: pagePath,
+          page_location: window.location.href,
+          page_title: document.title,
+        });
+      }
+      analyticsPagePath.current = pagePath;
+    } else if (cookiePreference === 'rejected') {
+      updateAnalyticsConsent(false);
+      clearAnalyticsCookies();
+      analyticsPagePath.current = null;
+    }
+  }, [cookieLoaded, cookiePreference, location.pathname, location.search]);
+
   const chooseCookiePreference = (preference: 'accepted' | 'rejected') => {
     try {
       window.localStorage.setItem(cookiePreferenceKey, preference);
+      setCookiePreference(preference);
       setCookieVisible(false);
       setCookieError('');
     } catch (error) {
