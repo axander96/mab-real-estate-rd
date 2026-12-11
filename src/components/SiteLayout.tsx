@@ -184,13 +184,14 @@ export function SiteLayout() {
               </NavLink>
             ))}
             <Link
-              aria-label="Acceso para asesores y administrador"
+              aria-label="Ingresar al panel de asesores y administrador"
               className="nav-login"
               onClick={() => setMenuOpen(false)}
-              title="Acceso para asesores y administrador"
+              title="Ingresar al panel"
               to="/admin/login"
             >
               <UserRoundCog aria-hidden="true" size={20} />
+              <span className="nav-login-label">Ingresar</span>
             </Link>
           </nav>
         </div>
