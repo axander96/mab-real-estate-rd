@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowLeft, ArrowRight, Bath, BedDouble, Check, ChevronLeft, ChevronRight,
-  CarFront, Expand, ExternalLink, MapPin, Maximize2, Share2, X,
+  CarFront, Expand, MapPin, Maximize2, Share2, X,
 } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
@@ -227,7 +227,7 @@ export function PropertyPage() {
                 <div className="mortgage-bank-list">
                   {bankCalculatorLinks.map((bank) => (
                     <a className="button button-outline" href={bank.href} key={bank.id} rel="noopener noreferrer" target="_blank">
-                      {bank.label}<ExternalLink aria-hidden="true" size={14} />
+                      {bank.label}
                     </a>
                   ))}
                 </div>
