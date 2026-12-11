@@ -11,7 +11,7 @@ export function CookieNotice({ onAccept, storageError }: CookieNoticeProps) {
       <div className="cookie-notice-copy">
         <span className="eyebrow">Tu privacidad importa</span>
         <h2 id="cookie-notice-title">Preferencias de cookies</h2>
-        <p>Guardamos tu elección en este navegador para recordar este aviso. No usamos cookies de analítica ni publicidad. Algunas imágenes se cargan desde Unsplash.</p>
+        <p>Usamos almacenamiento local para recordar tus preferencias. No utilizamos cookies de analítica ni publicidad.</p>
         <Link to="/cookies">Lee la política de cookies</Link>
         {storageError && <p className="cookie-error" role="status">{storageError}</p>}
       </div>
