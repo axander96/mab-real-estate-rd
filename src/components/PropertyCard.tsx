@@ -1,6 +1,6 @@
 import { BedDouble, MapPin, Maximize2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { formatPrice } from '../data';
+import { formatPrice, formatPropertyLocation } from '../data';
 import type { Advisor, Property } from '../types';
 
 export function PropertyCard({ property, advisor }: { property: Property; advisor?: Advisor }) {
@@ -23,7 +23,7 @@ export function PropertyCard({ property, advisor }: { property: Property; adviso
           <span className="property-price">{formatPrice(property)}</span>
         </div>
         <h3><Link to={propertyPath}>{property.title}</Link></h3>
-        <p className="property-location"><MapPin size={15} /> {property.location}</p>
+        <p className="property-location"><MapPin size={15} /> {formatPropertyLocation(property)}</p>
         <div className="property-card-meta">
           {property.bedrooms !== undefined && <span><BedDouble size={16} /> {property.bedrooms} hab.</span>}
           <span><Maximize2 size={15} /> {property.area} m²</span>

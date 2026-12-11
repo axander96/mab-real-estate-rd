@@ -5,6 +5,10 @@ import type { AdminAdvisor, AdminProperty, Currency, Operation } from '../../typ
 import { AdminImagePicker } from './AdminImagePicker';
 import { PropertyDescriptionEditor } from './PropertyDescriptionEditor';
 import { siteImageOptions, uniqueImageOptions } from './adminImageOptions';
+import { dominicanProvinces } from '../../locations';
+import { formatPropertyLocation } from '../../data';
+
+const priceFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 const blankProperty: AdminProperty = {
   id: '',
@@ -201,7 +205,7 @@ export function AdminPropertiesPage() {
                     <img alt="" src={property.image} />
                     <div className="admin-property-copy">
                       <strong>{property.title}</strong>
-                      <span>{property.reference} · {property.location}</span>
+                      <span>{property.reference} · {formatPropertyLocation(property)}</span>
                       {session.role === 'admin' && <span>{property.ownerEmail ? `Asesor: ${property.ownerEmail}` : 'Sin asesor asignado'}</span>}
                       <small className={`admin-status admin-status-${property.status}`}>{property.status === 'published' ? 'Publicada' : 'Borrador'}</small>
                     </div>
@@ -246,17 +250,38 @@ export function AdminPropertiesPage() {
                 <div className="admin-assignment-note admin-field-wide">Esta propiedad quedará asignada a tu cuenta y solo tú y administración podrán gestionarla.</div>
               )}
               <label className="admin-field admin-field-wide">Título *<input maxLength={160} onChange={(event) => setField('title', event.target.value)} required value={form.title} /></label>
-              <label className="admin-field">Referencia *<input maxLength={40} onChange={(event) => setField('reference', event.target.value)} required value={form.reference} /></label>
+              <label className="admin-field">Referencia *
+                <span className="admin-reference-field">
+                  <span aria-hidden="true">MAB-</span>
+                  <input
+                    inputMode="numeric"
+                    maxLength={36}
+                    onChange={(event) => setField('reference', `MAB-${event.target.value.replace(/\D/g, '')}`)}
+                    required
+                    value={form.reference.replace(/^MAB-/i, '').replace(/\D/g, '')}
+                  />
+                </span>
+              </label>
               <label className="admin-field">Enlace / slug<input onChange={(event) => setField('slug', event.target.value)} placeholder="Se genera del título" value={form.slug} /></label>
-              <label className="admin-field">Ubicación *<input maxLength={200} onChange={(event) => setField('location', event.target.value)} required value={form.location} /></label>
-              <label className="admin-field">Provincia *<input maxLength={100} onChange={(event) => setField('province', event.target.value)} required value={form.province} /></label>
+              <label className="admin-field">Provincia *
+                <select onChange={(event) => setField('province', event.target.value)} required value={form.province}>
+                  <option value="">Selecciona una provincia</option>
+                  {form.province && !dominicanProvinces.some((province) => province === form.province)
+                    && <option value={form.province}>Provincia actual · {form.province}</option>}
+                  {dominicanProvinces.map((province) => <option key={province} value={province}>{province}</option>)}
+                </select>
+              </label>
+              <label className="admin-field">Sector / municipio *<input maxLength={200} onChange={(event) => setField('location', event.target.value)} placeholder="Ej. Los Pinos" required value={form.location} /></label>
               <label className="admin-field">Tipo *<input maxLength={80} onChange={(event) => setField('type', event.target.value)} required value={form.type} /></label>
               <label className="admin-field">Operación *
                 <select onChange={(event) => setField('operation', event.target.value as Operation)} value={form.operation}>
                   <option value="Venta">Venta</option><option value="Alquiler">Alquiler</option><option value="Vacacional">Vacacional</option>
                 </select>
               </label>
-              <label className="admin-field">Precio *<input min="0" onChange={(event) => setField('price', Number(event.target.value))} required type="number" value={form.price} /></label>
+              <label className="admin-field">Precio *<input inputMode="numeric" min="0" onChange={(event) => {
+                const digits = event.target.value.replace(/\D/g, '');
+                setField('price', digits ? Number(digits) : 0);
+              }} required type="text" value={form.price ? priceFormatter.format(form.price) : ''} /></label>
               <label className="admin-field">Moneda *
                 <select onChange={(event) => setField('currency', event.target.value as Currency)} value={form.currency}>
                   <option value="USD">USD</option><option value="DOP">DOP</option>
@@ -302,14 +327,10 @@ export function AdminPropertiesPage() {
                   label="Añadir imágenes a la galería"
                   multipleUpload
                   onSelect={addGalleryImage}
+                  onRemoveSelectedImage={removeGalleryImage}
                   onUploadStateChange={trackImageUpload}
+                  selectedImages={galleryText.split('\n').map((url) => url.trim()).filter(Boolean)}
                 />
-                {galleryText.split('\n').map((url) => url.trim()).filter(Boolean).map((url, index) => (
-                  <div className="admin-gallery-image" key={`${url}-${index}`}>
-                    <img alt={`Imagen de galería ${index + 1}`} loading="lazy" src={url} />
-                    <button aria-label={`Quitar imagen ${index + 1} de la galería`} className="admin-icon-button" onClick={() => removeGalleryImage(url)} type="button"><X size={15} /></button>
-                  </div>
-                ))}
               </div>
               {session.role === 'admin' && <label className="admin-featured"><input checked={form.featured} onChange={(event) => setField('featured', event.target.checked)} type="checkbox" /> Mostrar entre las propiedades destacadas</label>}
             </div>

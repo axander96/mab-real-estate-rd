@@ -3,6 +3,7 @@ import { ArrowRight, Building2, CircleCheck, FileEdit, Users } from 'lucide-reac
 import { Link } from 'react-router-dom';
 import { useAdminSession } from '../AdminPage';
 import type { AdminAdvisor, AdminProperty } from '../../types';
+import { formatPropertyLocation } from '../../data';
 
 async function responseError(response: Response) {
   const body = await response.json().catch(() => null) as { error?: string } | null;
@@ -70,7 +71,7 @@ export function AdminDashboard() {
               {properties.slice(0, 5).map((property) => (
                 <article className="admin-recent-row" key={property.id}>
                   <img alt="" src={property.image} />
-                  <div><strong>{property.title}</strong><span>{property.reference} · {property.location}</span></div>
+                  <div><strong>{property.title}</strong><span>{property.reference} · {formatPropertyLocation(property)}</span></div>
                   <small className={`admin-status admin-status-${property.status}`}>{property.status === 'published' ? 'Publicada' : 'Borrador'}</small>
                 </article>
               ))}

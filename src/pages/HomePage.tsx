@@ -32,7 +32,7 @@ export function HomePage() {
             </div>
           </div>
           <div className="hero-search">
-            <PropertySearch onSearch={goToSearch} />
+            <PropertySearch onSearch={goToSearch} properties={properties} />
           </div>
         </div>
       </section>

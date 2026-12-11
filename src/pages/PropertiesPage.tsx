@@ -9,14 +9,15 @@ import type { Property, SearchFilters } from '../types';
 function matches(property: Property, filters: SearchFilters) {
   const operationMatch = !filters.operation || property.operation === filters.operation;
   const typeMatch = !filters.type || property.type.toLowerCase() === filters.type.toLowerCase();
+  const provinceMatch = !filters.province || property.province.toLowerCase() === filters.province.toLowerCase();
   const locationNeedle = filters.location.trim().toLowerCase();
   const keywordNeedle = filters.keyword.trim().toLowerCase();
   const locationMatch = !locationNeedle || property.location.toLowerCase().includes(locationNeedle);
-  const keywordMatch = !keywordNeedle || `${property.title} ${property.reference} ${property.location}`.toLowerCase().includes(keywordNeedle);
+  const keywordMatch = !keywordNeedle || `${property.title} ${property.reference} ${property.location} ${property.province}`.toLowerCase().includes(keywordNeedle);
   const currencyMatch = !filters.currency || property.currency === filters.currency;
   const minMatch = !filters.min || (Boolean(filters.currency) && property.price >= Number(filters.min));
   const maxMatch = !filters.max || (Boolean(filters.currency) && property.price <= Number(filters.max));
-  return operationMatch && typeMatch && locationMatch && keywordMatch && currencyMatch && minMatch && maxMatch;
+  return operationMatch && typeMatch && provinceMatch && locationMatch && keywordMatch && currencyMatch && minMatch && maxMatch;
 }
 
 export function PropertiesPage() {
@@ -28,6 +29,7 @@ export function PropertiesPage() {
   const filters = useMemo<SearchFilters>(() => ({
     operation: params.get('operation') ?? '',
     type: params.get('type') ?? '',
+    province: params.get('province') ?? '',
     location: params.get('location') ?? '',
     currency: params.get('currency') ?? '',
     min: params.get('min') ?? '',
@@ -67,7 +69,7 @@ export function PropertiesPage() {
       </section>
       <section className="section catalog-section">
         <div className="container">
-          <PropertySearch compact initial={filters} onSearch={search} />
+          <PropertySearch compact initial={filters} onSearch={search} properties={properties} />
           {catalogError && <p className="catalog-error" role="alert">{catalogError}</p>}
           {advisor && <p className="advisor-filter-note">Propiedades publicadas por {advisor.name}</p>}
           {missingPriceCurrency && <p className="filter-feedback" role="status">Selecciona una moneda para aplicar un rango de precio; DOP y USD no se comparan entre sí.</p>}
@@ -88,7 +90,7 @@ export function PropertiesPage() {
               {results.map((property) => <PropertyCard advisor={advisor} key={property.id} property={property} />)}
             </div>
           ) : (
-            <div className="empty-state"><SearchX size={34} /><h2>{properties.length ? 'No encontramos coincidencias' : catalogError ? 'No se pudo cargar el catálogo' : 'Estamos actualizando el catálogo'}</h2><p>{properties.length ? 'Prueba con otros filtros o elimina algunos criterios de búsqueda.' : catalogError ? 'Inténtalo de nuevo más tarde o contáctanos directamente.' : 'Contáctanos directamente y te ayudaremos a consultar la disponibilidad actual.'}</p>{properties.length ? <button className="button button-outline" onClick={() => search({ operation: '', type: '', location: '', currency: '', min: '', max: '', keyword: '' })} type="button">Limpiar búsqueda</button> : <a className="button button-primary" href="https://wa.me/18494050440?text=Hola%2C%20quisiera%20consultar%20por%20propiedades%20disponibles." rel="noreferrer" target="_blank">Consultar por WhatsApp</a>}</div>
+            <div className="empty-state"><SearchX size={34} /><h2>{properties.length ? 'No encontramos coincidencias' : catalogError ? 'No se pudo cargar el catálogo' : 'Estamos actualizando el catálogo'}</h2><p>{properties.length ? 'Prueba con otros filtros o elimina algunos criterios de búsqueda.' : catalogError ? 'Inténtalo de nuevo más tarde o contáctanos directamente.' : 'Contáctanos directamente y te ayudaremos a consultar la disponibilidad actual.'}</p>{properties.length ? <button className="button button-outline" onClick={() => search({ operation: '', type: '', province: '', location: '', currency: '', min: '', max: '', keyword: '' })} type="button">Limpiar búsqueda</button> : <a className="button button-primary" href="https://wa.me/18494050440?text=Hola%2C%20quisiera%20consultar%20por%20propiedades%20disponibles." rel="noreferrer" target="_blank">Consultar por WhatsApp</a>}</div>
           )}
         </div>
       </section>

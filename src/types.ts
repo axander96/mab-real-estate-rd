@@ -97,6 +97,7 @@ export interface SiteContent {
 export interface SearchFilters {
   operation: string;
   type: string;
+  province: string;
   location: string;
   currency: string;
   min: string;

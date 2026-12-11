@@ -434,6 +434,14 @@ export function formatPrice(property: Property) {
   return `${symbol}${amount}${suffix}`;
 }
 
+export function formatPropertyLocation(property: Pick<Property, 'location' | 'province'>) {
+  const location = property.location.trim();
+  const province = property.province.trim();
+  if (!location) return province;
+  if (!province || location.toLocaleLowerCase().includes(province.toLocaleLowerCase())) return location;
+  return location.includes(',') ? `${location} (${province})` : `${location}, ${province}`;
+}
+
 export function formatPhone(value: string) {
   const digits = value.replace(/\D/g, '');
   if (digits.length === 11 && digits.startsWith('1')) {

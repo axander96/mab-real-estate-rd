@@ -6,7 +6,7 @@ import {
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
 import { FormattedPropertyDescription } from '../components/FormattedPropertyDescription';
-import { company, formatPrice, whatsappUrl } from '../data';
+import { company, formatPrice, formatPropertyLocation, whatsappUrl } from '../data';
 import { useCatalog } from '../CatalogContext';
 import type { Advisor, Property } from '../types';
 
@@ -170,7 +170,7 @@ export function PropertyPage() {
             <div>
               <span className="eyebrow">{property.type} <i /> {property.operation === 'Vacacional' ? 'Alquiler vacacional' : property.operation}</span>
               <h1>{property.title}</h1>
-              <p className="detail-location"><MapPin size={16} /> {property.location}</p>
+              <p className="detail-location"><MapPin size={16} /> {formatPropertyLocation(property)}</p>
             </div>
             <div className="detail-price-block">
               <strong>{formatPrice(property)}</strong>

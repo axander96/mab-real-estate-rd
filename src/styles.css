@@ -465,6 +465,10 @@ h1, h2, h3, p { margin-top: 0; }
 .admin-field input:not([type="file"]), .admin-field select, .admin-field textarea { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #dfe6e9; border-radius: 7px; outline: none; color: #243b45; background: #fff; font: inherit; font-size: 12px; font-weight: 400; }
 .admin-field textarea { resize: vertical; line-height: 1.6; }
 .admin-field input:focus, .admin-field select:focus, .admin-field textarea:focus { border-color: #84aeba; box-shadow: 0 0 0 3px rgba(55,123,143,.1); }
+.admin-reference-field { display: flex; min-width: 0; align-items: center; border: 1px solid #dfe6e9; border-radius: 7px; background: #fff; }
+.admin-reference-field > span { padding-left: 11px; color: #647782; font-size: 12px; }
+.admin-reference-field input { min-width: 0; flex: 1; padding-left: 2px !important; border: 0 !important; outline: none; }
+.admin-reference-field:focus-within { border-color: #84aeba; box-shadow: 0 0 0 3px rgba(55,123,143,.1); }
 .admin-upload-button { width: max-content; min-height: 36px; gap: 7px; cursor: pointer; }
 .admin-upload-button input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
 .admin-image-preview { width: 100%; max-height: 220px; border-radius: 9px; object-fit: cover; background: #f0f3f4; }
@@ -472,6 +476,7 @@ h1, h2, h3, p { margin-top: 0; }
 .admin-image-picker-label { color: #475b64; font-size: 11px; font-weight: 700; }
 .admin-image-preview-avatar { width: 128px; height: 128px; border-radius: 50%; }
 .admin-image-placeholder { display: flex; min-height: 110px; align-items: center; justify-content: center; gap: 9px; border: 1px dashed #cbd6dc; border-radius: 9px; color: #7b8b93; background: #f8fafb; font-size: 11px; }
+.admin-image-placeholder-gallery { justify-content: flex-start; padding: 12px; }
 .admin-image-placeholder-avatar { width: 128px; min-height: 128px; flex-direction: column; border-radius: 50%; }
 .admin-image-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .admin-upload-button.is-uploading { cursor: wait; opacity: .7; }
@@ -485,7 +490,8 @@ h1, h2, h3, p { margin-top: 0; }
 .admin-image-feedback { display: block; color: #61727b; font-size: 10px; font-weight: 500; line-height: 1.5; }
 .admin-image-feedback.admin-message-error { padding: 7px 9px; }
 .admin-image-help { color: #7b8a91; font-size: 9px; font-weight: 400; }
-.admin-gallery-image { position: relative; display: inline-flex; width: 98px; height: 75px; margin: 8px 8px 0 0; }
+.admin-gallery-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-gallery-image { position: relative; display: inline-flex; width: 98px; height: 75px; }
 .admin-gallery-image img { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; background: #edf1f2; }
 .admin-gallery-image .admin-icon-button { position: absolute; top: 4px; right: 4px; width: 25px; height: 25px; border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.92); }
 .admin-description-editor { display: grid; gap: 10px; }

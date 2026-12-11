@@ -1,5 +1,5 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
-import { ImagePlus } from 'lucide-react';
+import { ImagePlus, X } from 'lucide-react';
 
 export interface AdminImageOption {
   url: string;
@@ -13,6 +13,8 @@ interface AdminImagePickerProps {
   onSelect: (url: string) => void;
   onUploadStateChange?: (uploading: boolean) => void;
   multipleUpload?: boolean;
+  selectedImages?: readonly string[];
+  onRemoveSelectedImage?: (url: string) => void;
   avatar?: boolean;
   clearable?: boolean;
 }
@@ -29,6 +31,8 @@ export function AdminImagePicker({
   onSelect,
   onUploadStateChange,
   multipleUpload = false,
+  selectedImages = [],
+  onRemoveSelectedImage,
   avatar = false,
   clearable = false,
 }: AdminImagePickerProps) {
@@ -80,7 +84,27 @@ export function AdminImagePicker({
   return (
     <div className="admin-image-picker">
       <span className="admin-image-picker-label">{label}</span>
-      {value ? (
+      {multipleUpload ? (
+        <div className="admin-image-placeholder admin-image-placeholder-gallery">
+          {selectedImages.length ? (
+            <div className="admin-gallery-grid">
+              {selectedImages.map((url, index) => (
+                <div className="admin-gallery-image" key={`${url}-${index}`}>
+                  <img alt={`Imagen de galería ${index + 1}`} loading="lazy" src={url} />
+                  {onRemoveSelectedImage && (
+                    <button aria-label={`Quitar imagen ${index + 1} de la galería`} className="admin-icon-button" onClick={() => onRemoveSelectedImage(url)} type="button"><X size={15} /></button>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              <ImagePlus size={19} />
+              <span>Selecciona o sube una imagen</span>
+            </>
+          )}
+        </div>
+      ) : value ? (
         <img
           alt={`Vista previa: ${label}`}
           className={`admin-image-preview${avatar ? ' admin-image-preview-avatar' : ''}`}

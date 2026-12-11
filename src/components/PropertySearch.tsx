@@ -1,11 +1,13 @@
 import { Search, SlidersHorizontal } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { SearchFilters } from '../types';
+import type { Property, SearchFilters } from '../types';
+import { dominicanProvinces } from '../locations';
 
 const emptyFilters: SearchFilters = {
   operation: '',
   type: '',
+  province: '',
   location: '',
   currency: '',
   min: '',
@@ -17,11 +19,20 @@ interface PropertySearchProps {
   compact?: boolean;
   initial?: Partial<SearchFilters>;
   onSearch?: (filters: SearchFilters) => void;
+  properties: readonly Property[];
 }
 
-export function PropertySearch({ compact = false, initial, onSearch }: PropertySearchProps) {
+export function PropertySearch({ compact = false, initial, onSearch, properties }: PropertySearchProps) {
   const [filters, setFilters] = useState<SearchFilters>({ ...emptyFilters, ...initial });
   const navigate = useNavigate();
+  const locations = useMemo(() => {
+    const options = new Set(properties
+      .filter((property) => !filters.province || property.province.toLocaleLowerCase() === filters.province.toLocaleLowerCase())
+      .map((property) => property.location.trim())
+      .filter(Boolean));
+    if (filters.location) options.add(filters.location);
+    return [...options].sort((a, b) => a.localeCompare(b, 'es'));
+  }, [filters.location, filters.province, properties]);
 
   useEffect(() => {
     setFilters({ ...emptyFilters, ...initial });
@@ -80,12 +91,21 @@ export function PropertySearch({ compact = false, initial, onSearch }: PropertyS
           </select>
         </label>
         <label>
-          <span>Ubicación</span>
-          <input
-            onChange={(event) => update('location', event.target.value)}
-            placeholder="Ciudad o sector"
-            value={filters.location}
-          />
+          <span>Provincia</span>
+          <select onChange={(event) => {
+            update('province', event.target.value);
+            update('location', '');
+          }} value={filters.province}>
+            <option value="">Todas las provincias</option>
+            {dominicanProvinces.map((province) => <option key={province} value={province}>{province}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Sector / municipio</span>
+          <select disabled={!filters.province} onChange={(event) => update('location', event.target.value)} value={filters.location}>
+            <option value="">{filters.province ? 'Todos los sectores' : 'Selecciona primero una provincia'}</option>
+            {locations.map((location) => <option key={location} value={location}>{location}</option>)}
+          </select>
         </label>
         <button className="button button-primary search-submit" type="submit">
           <Search size={17} /> Buscar
