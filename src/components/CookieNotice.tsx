@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 
 interface CookieNoticeProps {
-  onAccept: () => void;
+  onChoose: (preference: 'accepted' | 'rejected') => void;
   storageError: string;
 }
 
-export function CookieNotice({ onAccept, storageError }: CookieNoticeProps) {
+export function CookieNotice({ onChoose, storageError }: CookieNoticeProps) {
   return (
     <aside aria-labelledby="cookie-notice-title" className="cookie-notice" role="dialog">
       <div className="cookie-notice-copy">
@@ -15,7 +15,10 @@ export function CookieNotice({ onAccept, storageError }: CookieNoticeProps) {
         <Link to="/cookies">Lee la política de cookies</Link>
         {storageError && <p className="cookie-error" role="status">{storageError}</p>}
       </div>
-      <button className="button button-primary" onClick={onAccept} type="button">Aceptar y continuar</button>
+      <div className="cookie-notice-actions">
+        <button className="button button-primary" onClick={() => onChoose('accepted')} type="button">Aceptar y continuar</button>
+        <button className="button button-outline" onClick={() => onChoose('rejected')} type="button">No aceptar</button>
+      </div>
     </aside>
   );
 }

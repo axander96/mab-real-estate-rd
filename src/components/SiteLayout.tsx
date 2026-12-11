@@ -39,7 +39,8 @@ export function SiteLayout() {
 
   useEffect(() => {
     try {
-      setCookieVisible(window.localStorage.getItem(cookiePreferenceKey) !== 'accepted');
+      const preference = window.localStorage.getItem(cookiePreferenceKey);
+      setCookieVisible(preference !== 'accepted' && preference !== 'rejected');
     } catch (error) {
       if (!(error instanceof DOMException)) throw error;
       setCookieVisible(true);
@@ -49,9 +50,9 @@ export function SiteLayout() {
     }
   }, []);
 
-  const acceptCookies = () => {
+  const chooseCookiePreference = (preference: 'accepted' | 'rejected') => {
     try {
-      window.localStorage.setItem(cookiePreferenceKey, 'accepted');
+      window.localStorage.setItem(cookiePreferenceKey, preference);
       setCookieVisible(false);
       setCookieError('');
     } catch (error) {
@@ -142,7 +143,7 @@ export function SiteLayout() {
           <span>República Dominicana</span>
         </div>
       </footer>
-      {cookieLoaded && cookieVisible && <CookieNotice onAccept={acceptCookies} storageError={cookieError} />}
+      {cookieLoaded && cookieVisible && <CookieNotice onChoose={chooseCookiePreference} storageError={cookieError} />}
     </>
   );
 }
