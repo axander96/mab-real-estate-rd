@@ -92,6 +92,18 @@ export function AdminPropertiesPage() {
     ...advisors.map((advisor) => ({ url: advisor.image, label: `Perfil · ${advisor.name}` })),
   ]), [advisors, properties]);
 
+  const locationOptions = useMemo(() => {
+    const locations = new Map<string, string>();
+    properties.forEach((property) => {
+      if (property.province.toLocaleLowerCase() !== form.province.toLocaleLowerCase()) return;
+      const location = property.location.trim();
+      if (!location) return;
+      const key = location.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+      if (!locations.has(key)) locations.set(key, location);
+    });
+    return [...locations.values()].sort((a, b) => a.localeCompare(b, 'es'));
+  }, [form.province, properties]);
+
   const setField = <K extends keyof AdminProperty>(key: K, value: AdminProperty[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
@@ -264,14 +276,19 @@ export function AdminPropertiesPage() {
               </label>
               <label className="admin-field">Enlace / slug<input onChange={(event) => setField('slug', event.target.value)} placeholder="Se genera del título" value={form.slug} /></label>
               <label className="admin-field">Provincia *
-                <select onChange={(event) => setField('province', event.target.value)} required value={form.province}>
+                <select onChange={(event) => setForm((current) => ({ ...current, province: event.target.value, location: '' }))} required value={form.province}>
                   <option value="">Selecciona una provincia</option>
                   {form.province && !dominicanProvinces.some((province) => province === form.province)
                     && <option value={form.province}>Provincia actual · {form.province}</option>}
                   {dominicanProvinces.map((province) => <option key={province} value={province}>{province}</option>)}
                 </select>
               </label>
-              <label className="admin-field">Sector / municipio *<input maxLength={200} onChange={(event) => setField('location', event.target.value)} placeholder="Ej. Los Pinos" required value={form.location} /></label>
+              <label className="admin-field">Sector / municipio *
+                <input list="property-location-suggestions" maxLength={200} onChange={(event) => setField('location', event.target.value)} placeholder="Empieza a escribir para ver sectores existentes" required value={form.location} />
+                <datalist id="property-location-suggestions">
+                  {locationOptions.map((location) => <option key={location} value={location} />)}
+                </datalist>
+              </label>
               <label className="admin-field">Tipo *<input maxLength={80} onChange={(event) => setField('type', event.target.value)} required value={form.type} /></label>
               <label className="admin-field">Operación *
                 <select onChange={(event) => setField('operation', event.target.value as Operation)} value={form.operation}>
