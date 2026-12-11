@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { advisors as previewAdvisors, properties as previewProperties } from './data';
 import { defaultSiteContent } from './siteContent';
-import type { Advisor, Property, SiteContent } from './types';
+import type { Advisor, MortgageBankLinks, Property, SiteContent } from './types';
 
 interface CatalogValue {
   advisors: Advisor[];
+  bankLinks: MortgageBankLinks;
   properties: Property[];
   siteContent: SiteContent;
   loading: boolean;
@@ -13,6 +14,7 @@ interface CatalogValue {
 
 const CatalogContext = createContext<CatalogValue>({
   advisors: previewAdvisors,
+  bankLinks: {},
   properties: previewProperties,
   siteContent: defaultSiteContent,
   loading: false,
@@ -22,6 +24,7 @@ const CatalogContext = createContext<CatalogValue>({
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const [properties, setProperties] = useState<Property[]>(previewProperties);
   const [advisors, setAdvisors] = useState<Advisor[]>(previewAdvisors);
+  const [bankLinks, setBankLinks] = useState<MortgageBankLinks>({});
   const [siteContent, setSiteContent] = useState<SiteContent>(defaultSiteContent);
   const [loading, setLoading] = useState(!import.meta.env.DEV);
   const [error, setError] = useState<string | null>(null);
@@ -42,10 +45,12 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       readJson<Property[]>('/api/properties'),
       readJson<Advisor[]>('/api/advisors'),
       readJson<SiteContent>('/api/content'),
+      readJson<MortgageBankLinks>('/api/bank-links'),
     ])
-      .then(([propertyItems, advisorItems, content]) => {
+      .then(([propertyItems, advisorItems, content, bankLinkItems]) => {
         setProperties(propertyItems);
         setAdvisors(advisorItems);
+        setBankLinks(bankLinkItems);
         setSiteContent(content);
         setError(null);
       })
@@ -59,7 +64,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <CatalogContext.Provider value={{ advisors, properties, siteContent, loading, error }}>
+    <CatalogContext.Provider value={{ advisors, bankLinks, properties, siteContent, loading, error }}>
       {children}
     </CatalogContext.Provider>
   );

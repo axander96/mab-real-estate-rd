@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { useAdminSession } from '../AdminPage';
-import { mortgageBanks, type AdminAdvisor, type AdminProperty, type Currency, type Operation } from '../../types';
+import type { AdminAdvisor, AdminProperty, Currency, Operation } from '../../types';
 import { AdminImagePicker } from './AdminImagePicker';
 import { PropertyDescriptionEditor } from './PropertyDescriptionEditor';
 import { siteImageOptions, uniqueImageOptions } from './adminImageOptions';
@@ -26,7 +26,6 @@ const blankProperty: AdminProperty = {
   description: '',
   amenities: [],
   featured: false,
-  bankLinks: {},
   reference: '',
   status: 'draft',
   ownerEmail: undefined,
@@ -324,25 +323,6 @@ export function AdminPropertiesPage() {
                 <PropertyDescriptionEditor value={form.description} onChange={(description) => setField('description', description)} />
               </div>
               <label className="admin-field admin-field-wide">Amenidades (una por línea)<textarea onChange={(event) => setAmenitiesText(event.target.value)} rows={3} value={amenitiesText} /></label>
-              {session.role === 'admin' && (
-                <div className="admin-field admin-field-wide">
-                  <span>Enlaces para calcular préstamos (opcional)</span>
-                  <small className="admin-field-help">Agrega el enlace de cada banco. Solo aparecerán en la propiedad los botones que tengan un enlace HTTPS.</small>
-                  <div className="admin-bank-link-grid">
-                    {mortgageBanks.map((bank) => (
-                      <label className="admin-field" key={bank.id}>{bank.label}
-                        <input
-                          maxLength={2048}
-                          onChange={(event) => setField('bankLinks', { ...form.bankLinks, [bank.id]: event.target.value })}
-                          placeholder="https://"
-                          type="url"
-                          value={form.bankLinks?.[bank.id] ?? ''}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              )}
               {session.role === 'admin' && <>
                 <label className="admin-field admin-field-wide">Asesor responsable<input maxLength={120} onChange={(event) => setField('advisorName', event.target.value)} value={form.advisorName ?? ''} /></label>
                 <label className="admin-field">WhatsApp del asesor<input inputMode="tel" maxLength={30} onChange={(event) => setField('advisorWhatsapp', event.target.value)} placeholder="Ej. 18095551234" value={form.advisorWhatsapp ?? ''} /></label>

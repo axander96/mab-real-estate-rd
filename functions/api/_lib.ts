@@ -32,7 +32,7 @@ function isImageUrl(value: unknown): value is string {
   return value.startsWith('/api/media/') || /^https:\/\//i.test(value);
 }
 
-function parseMortgageLinks(value: unknown): MortgageBankLinks | null {
+export function parseMortgageLinks(value: unknown): MortgageBankLinks | null {
   if (value === undefined) return {};
   if (!isRecord(value) || Object.keys(value).some((key) => !mortgageBanks.some((bank) => bank.id === key))) return null;
 
@@ -54,6 +54,23 @@ function parseMortgageLinks(value: unknown): MortgageBankLinks | null {
   return links;
 }
 
+export async function readMortgageLinks(db: D1Database): Promise<MortgageBankLinks> {
+  const row = await db.prepare(
+    "SELECT links_json FROM mortgage_bank_links WHERE id = 'global'",
+  ).first<{ links_json: string }>();
+  if (!row) return {};
+
+  let storedLinks: unknown;
+  try {
+    storedLinks = JSON.parse(row.links_json);
+  } catch (error) {
+    throw new Error('Stored mortgage bank links are not valid JSON.', { cause: error });
+  }
+  const links = parseMortgageLinks(storedLinks);
+  if (!links) throw new Error('Stored mortgage bank links are invalid.');
+  return links;
+}
+
 export function parseProperty(value: unknown, id: string, ownerEmail?: string): { property: AdminProperty; status: ListingStatus } | null {
   if (!isRecord(value)) return null;
 
@@ -69,7 +86,6 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
   const image = value.image;
   const price = value.price;
   const area = value.area;
-  const bankLinks = parseMortgageLinks(value.bankLinks);
   const optionalNumber = (field: unknown) => {
     if (field === '' || field === null || field === undefined) return undefined;
     return typeof field === 'number' && Number.isInteger(field) && field >= 0 ? field : undefined;
@@ -112,7 +128,6 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     || !optionalNumberIsValid(value.bathrooms)
     || !optionalNumberIsValid(value.parking)
     || typeof value.featured !== 'boolean'
-    || !bankLinks
     || (value.advisorName !== undefined && value.advisorName !== null && typeof value.advisorName !== 'string')
     || advisorName.length > 120
     || (value.advisorWhatsapp !== undefined && value.advisorWhatsapp !== null && typeof value.advisorWhatsapp !== 'string')
@@ -151,7 +166,6 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     description: optionalString(value.description).slice(0, 5000),
     amenities: amenities.map((item) => String(item).trim()).filter(Boolean),
     featured: value.featured === true,
-    bankLinks,
     reference: reference.slice(0, 40),
     status: status as ListingStatus,
     ...(ownerEmail && { ownerEmail }),

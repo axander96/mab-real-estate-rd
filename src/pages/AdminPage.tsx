@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, ExternalLink, FileText, LayoutDashboard, LogOut, MessageSquareText, Users } from 'lucide-react';
+import { Building2, ExternalLink, FileText, Landmark, LayoutDashboard, LogOut, MessageSquareText, Users } from 'lucide-react';
 import { Link, NavLink, Navigate, Outlet, useOutletContext } from 'react-router-dom';
 import type { AdminSession } from '../types';
 
@@ -48,6 +48,7 @@ export function AdminPage() {
     { to: '/admin/properties', label: 'Propiedades', icon: Building2, end: false },
     ...(session.role === 'admin' ? [
       { to: '/admin/advisors', label: 'Asesores', icon: Users, end: false },
+      { to: '/admin/bank-links', label: 'Enlaces bancarios', icon: Landmark, end: false },
       { to: '/admin/contacts', label: 'Contactos', icon: MessageSquareText, end: false },
       { to: '/admin/content', label: 'Contenido del sitio', icon: FileText, end: false },
     ] : []),

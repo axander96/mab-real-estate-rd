@@ -134,7 +134,7 @@ function InquiryForm({ property }: { property: Property }) {
 export function PropertyPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
-  const { advisors, properties, siteContent, loading, error: catalogError } = useCatalog();
+  const { advisors, bankLinks, properties, siteContent, loading, error: catalogError } = useCatalog();
   const contact = { ...company, ...siteContent.company };
   const property = properties.find((item) => item.slug === slug);
   const [shareMessage, setShareMessage] = useState('');
@@ -153,7 +153,7 @@ export function PropertyPage() {
 
   const related = properties.filter((item) => item.id !== property.id && (item.type === property.type || item.operation === property.operation));
   const bankCalculatorLinks = mortgageBanks.flatMap((bank) => {
-    const href = property.bankLinks?.[bank.id]?.trim();
+    const href = bankLinks[bank.id]?.trim();
     return href ? [{ ...bank, href }] : [];
   });
   const advisorName = advisor?.name ?? property.advisorName ?? company.name;

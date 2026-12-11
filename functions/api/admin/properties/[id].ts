@@ -10,9 +10,9 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
     return errorResponse('El cuerpo de la solicitud debe ser JSON válido.', 400);
   }
 
-  let existing: { owner_email: string | null; data_json: string } | null;
+  let existing: { owner_email: string | null } | null;
   try {
-    existing = await env.DB.prepare('SELECT owner_email, data_json FROM properties WHERE id = ?').bind(id).first<{ owner_email: string | null; data_json: string }>();
+    existing = await env.DB.prepare('SELECT owner_email FROM properties WHERE id = ?').bind(id).first<{ owner_email: string | null }>();
   } catch (error) {
     console.error('Unable to verify property ownership', error);
     return errorResponse('No se pudo validar la propiedad.', 503);
@@ -29,13 +29,6 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
         'SELECT name, email, whatsapp FROM team_members WHERE email = ? COLLATE NOCASE AND role = ? AND active = 1',
       ).bind(data.identity.email, 'advisor').first<{ name: string; email: string; whatsapp: string }>();
       if (!member) return errorResponse('El perfil de asesor no está activo.', 403);
-      let existingProperty: unknown;
-      try {
-        existingProperty = JSON.parse(existing.data_json);
-      } catch (error) {
-        console.error('Unable to preserve administrator property settings', error);
-        return errorResponse('No se pudieron conservar los enlaces bancarios de la propiedad.', 500);
-      }
       ownerEmail = member.email;
       propertyBody = {
         ...(isRecord(body) ? body : {}),
@@ -43,7 +36,6 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
         advisorEmail: member.email,
         advisorWhatsapp: member.whatsapp,
         featured: false,
-        bankLinks: isRecord(existingProperty) ? existingProperty.bankLinks : {},
       };
     } else if (isRecord(body)) {
       if (body.ownerEmail !== undefined && body.ownerEmail !== null && typeof body.ownerEmail !== 'string') {

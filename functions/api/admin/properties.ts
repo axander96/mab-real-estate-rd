@@ -33,7 +33,6 @@ export const onRequestPost: PagesFunction<Env, string, AdminContextData> = async
         advisorEmail: member.email,
         advisorWhatsapp: member.whatsapp,
         featured: false,
-        bankLinks: {},
       };
     } else if (isRecord(body)) {
       if (body.ownerEmail !== undefined && body.ownerEmail !== null && typeof body.ownerEmail !== 'string') {

@@ -33,7 +33,6 @@ export interface Property {
   description: string;
   amenities: string[];
   featured: boolean;
-  bankLinks?: MortgageBankLinks;
   reference: string;
   advisorName?: string;
   advisorWhatsapp?: string;
