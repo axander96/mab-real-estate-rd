@@ -58,6 +58,31 @@ export interface AdminSession {
   image?: string;
 }
 
+export interface LeadSubmission {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  source: 'contact' | 'property';
+  reason?: string;
+  propertyId?: string;
+  consent: boolean;
+}
+
+export interface AdminLead {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  source: 'contact' | 'property';
+  reason: string;
+  propertyTitle: string | null;
+  propertyReference: string | null;
+  consentAt: string;
+  submittedAt: string;
+}
+
 export interface SiteContent {
   hero: {
     kicker: string;

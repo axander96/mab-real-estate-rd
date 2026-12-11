@@ -5,6 +5,7 @@ import { AdminPage, RequireAdmin } from './pages/AdminPage';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminAdvisorsPage } from './pages/admin/AdminAdvisorsPage';
 import { AdminContentPage } from './pages/admin/AdminContentPage';
+import { AdminLeadsPage } from './pages/admin/AdminLeadsPage';
 import { AdminPropertiesPage } from './pages/admin/AdminPropertiesPage';
 import { AdvisorPage } from './pages/AdvisorPage';
 import { HomePage } from './pages/HomePage';
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="properties" element={<AdminPropertiesPage />} />
         <Route element={<RequireAdmin />}>
           <Route path="advisors" element={<AdminAdvisorsPage />} />
+          <Route path="contacts" element={<AdminLeadsPage />} />
           <Route path="content" element={<AdminContentPage />} />
         </Route>
       </Route>

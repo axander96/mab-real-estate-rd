@@ -23,15 +23,17 @@ npx wrangler pages dev dist
 
 ## Panel administrativo
 
-`/admin` es un panel independiente del encabezado y pie del sitio público. Incluye un dashboard, gestión de propiedades, gestión de asesores y edición de contenido del sitio: portada, contacto, historia, misión, visión, valores, servicios y categorías del catálogo.
+`/admin` es un panel independiente del encabezado y pie del sitio público. Incluye un dashboard, gestión de propiedades, bandeja de contactos, gestión de asesores y edición de contenido del sitio: portada, contacto, historia, misión, visión, valores, servicios y categorías del catálogo.
 
-El administrador puede gestionar todas las propiedades, cuentas de asesores y contenido editable. Los asesores solo pueden crear, publicar, editar y eliminar propiedades asignadas a su propio correo; los permisos se verifican en el servidor y no dependen de la navegación visible en el panel. Las fotos se guardan en R2 y los borradores no aparecen en el catálogo público.
+El administrador puede gestionar todas las propiedades, cuentas de asesores y contenido editable. Al crear o editar una propiedad puede marcarla para destacarla en la página de inicio; se muestran como máximo seis propiedades destacadas publicadas, empezando por las más recientes. Los asesores solo pueden crear, publicar, editar y eliminar propiedades asignadas a su propio correo; los permisos se verifican en el servidor y no dependen de la navegación visible en el panel. Las fotos se guardan en R2 y los borradores no aparecen en el catálogo público.
+
+Los formularios de contacto y de consulta de propiedades guardan en D1 los datos enviados después de que la persona autoriza su uso para responder a la solicitud. La bandeja `/admin/contacts` y sus endpoints solo son accesibles para administradores; desde allí pueden revisar y eliminar consultas.
 
 En propiedades, perfiles de asesores y categorías del catálogo se pueden subir fotos JPG, PNG o WebP (máximo 10 MB) y reutilizar imágenes existentes del sitio. La descripción de cada propiedad admite títulos con `##`, negritas con `**texto**` y listas con `- elemento`; el editor muestra una vista previa del formato.
 
 Los enlaces a Instagram, Facebook, TikTok y LinkedIn se configuran en “Datos de la empresa”. Cada enlace es opcional; las redes sin URL no muestran su icono en el contacto ni en el pie del sitio.
 
-Las rutas bajo `/api/admin/*` verifican el JWT firmado de Cloudflare Access y el rol activo del correo en D1. No confían únicamente en encabezados o en la protección visual del panel. La migración `0003_admin_roles_content.sql` crea la tabla de usuarios, asigna el correo `America@mabrealestaterd.com` como administrador inicial y registra el contenido editable.
+Las rutas bajo `/api/admin/*` verifican el JWT firmado de Cloudflare Access y el rol activo del correo en D1. No confían únicamente en encabezados o en la protección visual del panel. La migración `0003_admin_roles_content.sql` crea la tabla de usuarios, asigna el correo `America@mabrealestaterd.com` como administrador inicial y registra el contenido editable. La migración `0004_leads.sql` crea la tabla para las consultas de los formularios.
 
 Cloudflare Access debe verificar el correo con One-time PIN para `/admin*` y `/api/admin/*` y dejar que los usuarios completen esa verificación. Access autentica la identidad; el servidor concede permisos y datos del panel únicamente a las cuentas activas de `team_members`. Un correo no registrado puede llegar a la pantalla de acceso, pero no puede obtener datos ni ejecutar operaciones administrativas. Crear o suspender un asesor desde el panel actualiza su permiso de aplicación inmediatamente, sin mantener una lista paralela de correos en la política de Access. El catálogo público solo devuelve inmuebles publicados y asesores activos.
 
@@ -53,6 +55,6 @@ Las variables de Access son de servidor y no deben llevar prefijo `VITE_`. La ad
 
 ## Consideraciones
 
-- Los formularios de contacto preparan un mensaje para correo o WhatsApp; el sitio no almacena solicitudes.
-- Las imágenes decorativas se sirven desde Unsplash. Revisar la política de cookies y privacidad antes de agregar analítica o almacenamiento de solicitudes.
+- Los datos de los formularios se almacenan para atender la solicitud y solo el personal administrador autorizado puede verlos. La política de privacidad explica su uso y conservación.
+- Las imágenes decorativas se sirven desde Unsplash. Revisar la política de cookies y privacidad antes de agregar analítica u otras tecnologías de seguimiento.
 - No cargar datos ni fotografías de propiedades sin verificar su autorización.

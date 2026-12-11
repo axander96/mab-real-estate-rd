@@ -7,8 +7,9 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
 import { FormattedPropertyDescription } from '../components/FormattedPropertyDescription';
 import { company, formatPrice, formatPropertyLocation, whatsappUrl } from '../data';
+import { submitLead } from '../lib/submitLead';
 import { useCatalog } from '../CatalogContext';
-import type { Advisor, Property } from '../types';
+import type { Property } from '../types';
 
 function Gallery({ property }: { property: Property }) {
   const [active, setActive] = useState(0);
@@ -84,25 +85,34 @@ function MailIcon() {
   );
 }
 
-function InquiryForm({ property, advisor }: { property: Property; advisor?: Advisor }) {
+function InquiryForm({ property }: { property: Property }) {
   const [feedback, setFeedback] = useState('');
-  const { siteContent } = useCatalog();
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    const recipient = advisor?.email ?? property.advisorEmail ?? siteContent.company.email;
-    const subject = `Consulta por ${property.title} (${property.reference})`;
-    const body = [
-      `Hola, ${advisor?.name ?? property.advisorName ?? company.name}.`,
-      `Me interesa la propiedad ${property.title}.`,
-      `Código de propiedad: ${property.reference}.`,
-      `Mi nombre es ${values.get('name')}.`,
-      `Mi correo es ${values.get('email')}.`,
-      `Mi teléfono es ${values.get('phone')}.`,
-      `Mensaje: ${values.get('message')}`,
-    ].join('\n');
-    window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setFeedback('Confirma el envío desde tu aplicación de correo.');
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    setFeedback('');
+    setError('');
+    setSubmitting(true);
+    try {
+      await submitLead({
+        name: String(values.get('name') ?? ''),
+        email: String(values.get('email') ?? ''),
+        phone: String(values.get('phone') ?? ''),
+        message: String(values.get('message') ?? ''),
+        source: 'property',
+        propertyId: property.id,
+        consent: values.get('consent') === 'on',
+      });
+      form.reset();
+      setFeedback('Recibimos tu solicitud. El equipo de MAB la revisará y te contactará.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo enviar tu solicitud.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -112,10 +122,11 @@ function InquiryForm({ property, advisor }: { property: Property; advisor?: Advi
       <label>Correo electrónico<input autoComplete="email" name="email" required type="email" /></label>
       <label>Teléfono<input autoComplete="tel" name="phone" required type="tel" /></label>
       <label>Mensaje<textarea defaultValue={`Me gustaría recibir más información sobre ${property.title}. Código de propiedad: ${property.reference}.`} name="message" rows={3} /></label>
-      <label className="consent"><input required type="checkbox" /><span>Autorizo que me contacten para responder a esta consulta.</span></label>
-      <button className="button button-primary button-full" type="submit">Solicitar</button>
-      <small>Tu solicitud se enviará al correo del asesor.</small>
+      <label className="consent"><input name="consent" required type="checkbox" /><span>Autorizo guardar mis datos para responder a esta consulta. Solo administración tendrá acceso. <Link to="/privacidad">Política de privacidad</Link>.</span></label>
+      <button className="button button-primary button-full" disabled={submitting} type="submit">{submitting ? 'Enviando…' : 'Solicitar'}</button>
+      <small>Tu solicitud quedará registrada para que el equipo de MAB pueda darle seguimiento.</small>
       {feedback && <p className="form-feedback" role="status">{feedback}</p>}
+      {error && <p className="form-feedback form-feedback-error" role="alert">{error}</p>}
     </form>
   );
 }
@@ -239,7 +250,7 @@ export function PropertyPage() {
                 <a className="button button-whatsapp button-full" href={whatsappUrl(`Hola, MAB REAL ESTATE RD. ${property.title} (${property.reference}) me interesa.`, contact.whatsapp)} rel="noreferrer" target="_blank">WhatsApp</a>
               </div>
             )}
-            <InquiryForm advisor={advisor} property={property} />
+            <InquiryForm property={property} />
           </aside>
         </div>
       </section>
