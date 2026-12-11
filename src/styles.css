@@ -85,6 +85,8 @@ h1, h2, h3, p { margin-top: 0; }
 .search-title div { display: grid; gap: 3px; }
 .search-title strong { font-family: var(--serif); font-size: 15px; font-weight: 600; }
 .search-title small { color: var(--muted); font-size: 10px; }
+.search-filter-heading { display: flex; align-items: center; gap: 7px; margin-bottom: 13px; color: var(--navy); font-size: 11px; font-weight: 700; }
+.search-filter-heading svg { color: var(--blue); }
 .search-fields { display: grid; gap: 12px; }
 .property-search label { display: grid; min-width: 0; gap: 6px; }
 .property-search label > span { color: #5b6972; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -93,8 +95,8 @@ h1, h2, h3, p { margin-top: 0; }
 .property-search input:focus, .property-search select:focus, .contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus, .inquiry-form input:focus, .inquiry-form textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0,112,160,.1); }
 .search-submit { min-height: 44px; margin-top: 4px; }
 .search-compact { padding: 22px; border: 1px solid var(--line); box-shadow: none; }
-.search-compact .search-fields { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 13px; }
-.search-compact .search-submit { min-width: 112px; margin: 0; }
+.search-compact .search-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 13px; }
+.search-compact .search-submit { width: 100%; margin: 14px 0 0; }
 .search-advanced { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 13px; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--line); }
 .search-advanced input, .search-advanced select { min-height: 39px; }
 .text-button { padding: 0; border: 0; color: var(--blue); background: transparent; font-size: 11px; font-weight: 700; }
@@ -782,6 +784,7 @@ h1, h2, h3, p { margin-top: 0; }
 
 @media (max-width: 520px) {
   .container { width: calc(100% - 32px); }
+  .hero-search { width: min(100%, 380px); margin-inline: auto; }
   .topline-inner > span { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .topline a { font-size: 8px; }
   .hero-content { padding-top: 54px; padding-bottom: 43px; }

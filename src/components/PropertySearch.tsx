@@ -60,9 +60,17 @@ export function PropertySearch({ compact = false, initial, onSearch, properties 
     onSearch?.(emptyFilters);
   };
 
+  const searchButton = (
+    <button className="button button-primary search-submit" type="submit">
+      <Search size={17} /> Buscar
+    </button>
+  );
+
   return (
     <form className={`property-search ${compact ? 'search-compact' : ''}`} onSubmit={submit}>
-      {!compact && (
+      {compact ? (
+        <div className="search-filter-heading"><SlidersHorizontal size={15} /><span>Filtros de búsqueda</span></div>
+      ) : (
         <div className="search-title">
           <span className="search-icon"><SlidersHorizontal size={17} /></span>
           <div><strong>Encuentra tu próxima propiedad</strong><small>Cuéntanos qué estás buscando</small></div>
@@ -107,25 +115,26 @@ export function PropertySearch({ compact = false, initial, onSearch, properties 
             {locations.map((location) => <option key={location} value={location}>{location}</option>)}
           </select>
         </label>
-        <button className="button button-primary search-submit" type="submit">
-          <Search size={17} /> Buscar
-        </button>
+        {!compact && searchButton}
       </div>
       {compact && (
-        <div className="search-advanced">
-          <label>
-            <span>Moneda</span>
-            <select value={filters.currency} onChange={(event) => update('currency', event.target.value)}>
-              <option value="">Cualquiera</option>
-              <option value="DOP">Pesos dominicanos</option>
-              <option value="USD">Dólares estadounidenses</option>
-            </select>
-          </label>
-          <label><span>Precio desde</span><input inputMode="numeric" min="0" onChange={(event) => update('min', event.target.value)} placeholder="Sin mínimo" type="number" value={filters.min} /></label>
-          <label><span>Precio hasta</span><input inputMode="numeric" min="0" onChange={(event) => update('max', event.target.value)} placeholder="Sin máximo" type="number" value={filters.max} /></label>
-          <label><span>Palabra o referencia</span><input onChange={(event) => update('keyword', event.target.value)} placeholder="Ej. Piantini" value={filters.keyword} /></label>
-          <button className="text-button clear-filters" onClick={clear} type="button">Limpiar filtros</button>
-        </div>
+        <>
+          <div className="search-advanced">
+            <label>
+              <span>Moneda</span>
+              <select value={filters.currency} onChange={(event) => update('currency', event.target.value)}>
+                <option value="">Cualquiera</option>
+                <option value="DOP">Pesos dominicanos</option>
+                <option value="USD">Dólares estadounidenses</option>
+              </select>
+            </label>
+            <label><span>Precio desde</span><input inputMode="numeric" min="0" onChange={(event) => update('min', event.target.value)} placeholder="Sin mínimo" type="number" value={filters.min} /></label>
+            <label><span>Precio hasta</span><input inputMode="numeric" min="0" onChange={(event) => update('max', event.target.value)} placeholder="Sin máximo" type="number" value={filters.max} /></label>
+            <label><span>Palabra o referencia</span><input onChange={(event) => update('keyword', event.target.value)} placeholder="Ej. Piantini" value={filters.keyword} /></label>
+            <button className="text-button clear-filters" onClick={clear} type="button">Limpiar filtros</button>
+          </div>
+          {searchButton}
+        </>
       )}
     </form>
   );
