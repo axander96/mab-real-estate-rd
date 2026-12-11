@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowLeft, ArrowRight, Bath, BedDouble, Check, ChevronLeft, ChevronRight,
-  CarFront, Expand, MapPin, Maximize2, Share2, X,
+  CarFront, Expand, ExternalLink, MapPin, Maximize2, Share2, X,
 } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
@@ -9,7 +9,7 @@ import { FormattedPropertyDescription } from '../components/FormattedPropertyDes
 import { company, formatPrice, formatPropertyLocation, whatsappUrl } from '../data';
 import { submitLead } from '../lib/submitLead';
 import { useCatalog } from '../CatalogContext';
-import type { Property } from '../types';
+import { mortgageBanks, type Property } from '../types';
 
 function Gallery({ property }: { property: Property }) {
   const [active, setActive] = useState(0);
@@ -152,6 +152,10 @@ export function PropertyPage() {
   }
 
   const related = properties.filter((item) => item.id !== property.id && (item.type === property.type || item.operation === property.operation));
+  const bankCalculatorLinks = mortgageBanks.flatMap((bank) => {
+    const href = property.bankLinks?.[bank.id]?.trim();
+    return href ? [{ ...bank, href }] : [];
+  });
   const advisorName = advisor?.name ?? property.advisorName ?? company.name;
   const advisorWhatsapp = advisor?.whatsapp ?? property.advisorWhatsapp ?? contact.whatsapp;
   const whatsappMessage = `Hola, ${advisorName}. Me interesa ${property.title} (${property.reference}).`;
@@ -215,6 +219,20 @@ export function PropertyPage() {
               <h2>Características <em>destacadas</em></h2>
               <div className="amenity-list">{property.amenities.map((amenity) => <span key={amenity}><Check size={15} />{amenity}</span>)}</div>
             </div>
+            {bankCalculatorLinks.length > 0 && (
+              <div className="detail-section mortgage-calculators">
+                <span className="eyebrow">Opciones de financiamiento</span>
+                <h2>Calcula tu préstamo <em>con tu banco</em></h2>
+                <p>Elige tu banco para consultar las opciones de financiamiento para esta propiedad.</p>
+                <div className="mortgage-bank-list">
+                  {bankCalculatorLinks.map((bank) => (
+                    <a className="button button-outline" href={bank.href} key={bank.id} rel="noopener noreferrer" target="_blank">
+                      {bank.label}<ExternalLink aria-hidden="true" size={14} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <aside className="detail-aside">
             {advisor || property.advisorName ? (

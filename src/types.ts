@@ -1,6 +1,17 @@
 export type Operation = 'Venta' | 'Alquiler' | 'Vacacional';
 export type Currency = 'DOP' | 'USD';
 export const HOME_PROPERTY_LIMIT = 6;
+export const mortgageBanks = [
+  { id: 'banreservas', label: 'Banreservas' },
+  { id: 'popular', label: 'Banco Popular' },
+  { id: 'coop-san-jose', label: 'Coop-San José' },
+  { id: 'asociacion-cibao', label: 'Asociación Cibao' },
+  { id: 'scotiabank', label: 'Scotiabank' },
+  { id: 'bhd', label: 'Banco BHD' },
+  { id: 'santa-cruz', label: 'Banco Santa Cruz' },
+] as const;
+export type MortgageBankId = typeof mortgageBanks[number]['id'];
+export type MortgageBankLinks = Partial<Record<MortgageBankId, string>>;
 
 export interface Property {
   id: string;
@@ -22,6 +33,7 @@ export interface Property {
   description: string;
   amenities: string[];
   featured: boolean;
+  bankLinks?: MortgageBankLinks;
   reference: string;
   advisorName?: string;
   advisorWhatsapp?: string;

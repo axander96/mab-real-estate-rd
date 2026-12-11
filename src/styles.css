@@ -293,6 +293,8 @@ h1, h2, h3, p { margin-top: 0; }
 .amenity-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 22px; margin-top: 18px; }
 .amenity-list span { display: flex; align-items: center; gap: 9px; color: #4d5e68; font-size: 11px; }
 .amenity-list svg { color: var(--blue); }
+.mortgage-bank-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.mortgage-bank-list .button { gap: 8px; }
 .detail-aside { display: grid; gap: 14px; }
 .contact-card, .inquiry-form { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 12px 35px rgba(10,34,48,.06); }
 .property-advisor-card { overflow: hidden; padding: 0 18px 18px; border: 1px solid #d8e3e9; border-top: 4px solid var(--gold); border-radius: 16px; background: #fff; box-shadow: 0 12px 35px rgba(10,34,48,.06); }
@@ -463,6 +465,8 @@ h1, h2, h3, p { margin-top: 0; }
 .admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .admin-field { display: grid; min-width: 0; gap: 7px; color: #475b64; font-size: 11px; font-weight: 600; }
 .admin-field-wide { grid-column: 1 / -1; }
+.admin-field-help { color: #7a8992; font-size: 10px; font-weight: 400; line-height: 1.5; }
+.admin-bank-link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 5px; }
 .admin-field input:not([type="file"]), .admin-field select, .admin-field textarea { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #dfe6e9; border-radius: 7px; outline: none; color: #243b45; background: #fff; font: inherit; font-size: 12px; font-weight: 400; }
 .admin-field textarea { resize: vertical; line-height: 1.6; }
 .admin-field input:focus, .admin-field select:focus, .admin-field textarea:focus { border-color: #84aeba; box-shadow: 0 0 0 3px rgba(55,123,143,.1); }
@@ -839,6 +843,7 @@ h1, h2, h3, p { margin-top: 0; }
   .admin-heading h1 { font-size: 30px; }
   .admin-list, .admin-editor { padding: 17px; }
   .admin-form-grid { grid-template-columns: 1fr; }
+  .admin-bank-link-grid { grid-template-columns: 1fr; }
   .admin-field-wide, .admin-featured { grid-column: 1; }
   .admin-property-row { grid-template-columns: 54px minmax(0, 1fr) auto; gap: 8px; padding: 8px; }
   .admin-property-row > img { width: 54px; height: 50px; }

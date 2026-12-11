@@ -29,6 +29,8 @@ El administrador puede gestionar todas las propiedades, cuentas de asesores y co
 
 Los formularios de contacto y de consulta de propiedades guardan en D1 los datos enviados después de que la persona autoriza su uso para responder a la solicitud. La bandeja `/admin/contacts` y sus endpoints solo son accesibles para administradores; desde allí pueden revisar y eliminar consultas.
 
+En cada propiedad, el administrador puede configurar enlaces HTTPS a las calculadoras de préstamos de los bancos disponibles. En la página pública solo se muestran los botones de los bancos que tengan un enlace configurado; los asesores no pueden modificar estos enlaces.
+
 En propiedades, perfiles de asesores y categorías del catálogo se pueden subir fotos JPG, PNG o WebP (máximo 10 MB) y reutilizar imágenes existentes del sitio. La descripción de cada propiedad admite títulos con `##`, negritas con `**texto**` y listas con `- elemento`; el editor muestra una vista previa del formato.
 
 Los enlaces a Instagram, Facebook, TikTok y LinkedIn se configuran en “Datos de la empresa”. Cada enlace es opcional; las redes sin URL no muestran su icono en el contacto ni en el pie del sitio.
