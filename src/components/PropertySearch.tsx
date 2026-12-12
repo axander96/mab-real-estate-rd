@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { propertyTypes, type Property, type SearchFilters } from '../types';
 import { dominicanProvinces } from '../locations';
+import { AnchoredDropdown, type AnchoredDropdownOption } from './AnchoredDropdown';
 
 const emptyFilters: SearchFilters = {
   operation: '',
@@ -34,6 +35,17 @@ export function PropertySearch({ compact = false, initial, onSearch, properties,
     if (filters.location) options.add(filters.location);
     return [...options].sort((a, b) => a.localeCompare(b, 'es'));
   }, [filters.location, filters.province, properties]);
+  const provinceOptions = useMemo<AnchoredDropdownOption[]>(() => [
+    { value: '', label: 'Todas las provincias' },
+    ...(filters.province && !dominicanProvinces.includes(filters.province)
+      ? [{ value: filters.province, label: `Provincia actual · ${filters.province}` }]
+      : []),
+    ...dominicanProvinces.map((province) => ({ value: province, label: province })),
+  ], [filters.province]);
+  const locationDropdownOptions = useMemo<AnchoredDropdownOption[]>(() => [
+    { value: '', label: filters.province ? 'Todos los sectores' : 'Selecciona primero una provincia' },
+    ...locations.map((location) => ({ value: location, label: location })),
+  ], [filters.province, locations]);
   const types = useMemo(() => {
     const options = new Set<string>(propertyTypes);
     configuredTypes.forEach((type) => {
@@ -107,20 +119,27 @@ export function PropertySearch({ compact = false, initial, onSearch, properties,
         </label>
         <label>
           <span>Provincia</span>
-          <select onChange={(event) => {
-            update('province', event.target.value);
-            update('location', '');
-          }} value={filters.province}>
-            <option value="">Todas las provincias</option>
-            {dominicanProvinces.map((province) => <option key={province} value={province}>{province}</option>)}
-          </select>
+          <AnchoredDropdown
+            ariaLabel="Provincia"
+            onChange={(province) => {
+              update('province', province);
+              update('location', '');
+            }}
+            options={provinceOptions}
+            placeholder="Todas las provincias"
+            value={filters.province}
+          />
         </label>
         <label>
           <span>Sector / municipio</span>
-          <select disabled={!filters.province} onChange={(event) => update('location', event.target.value)} value={filters.location}>
-            <option value="">{filters.province ? 'Todos los sectores' : 'Selecciona primero una provincia'}</option>
-            {locations.map((location) => <option key={location} value={location}>{location}</option>)}
-          </select>
+          <AnchoredDropdown
+            ariaLabel="Sector / municipio"
+            disabled={!filters.province}
+            onChange={(location) => update('location', location)}
+            options={locationDropdownOptions}
+            placeholder={filters.province ? 'Todos los sectores' : 'Selecciona primero una provincia'}
+            value={filters.location}
+          />
         </label>
         {!compact && searchButton}
       </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { useAdminSession } from '../AdminPage';
 import { propertyTypes, type AdminAdvisor, type AdminProperty, type Currency, type Operation, type PropertyLocationOption } from '../../types';
+import { AnchoredDropdown, type AnchoredDropdownOption } from '../../components/AnchoredDropdown';
 import { AdminImagePicker } from './AdminImagePicker';
 import { PropertyDescriptionEditor } from './PropertyDescriptionEditor';
 import { siteImageOptions, uniqueImageOptions } from './adminImageOptions';
@@ -128,6 +129,16 @@ export function AdminPropertiesPage() {
     });
     return [...locations.values()].sort((a, b) => a.localeCompare(b, 'es'));
   }, [form.province, properties, sharedLocations]);
+  const provinceOptions = useMemo<AnchoredDropdownOption[]>(() => [
+    ...(form.province && !dominicanProvinces.includes(form.province)
+      ? [{ value: form.province, label: `Provincia actual · ${form.province}` }]
+      : []),
+    ...dominicanProvinces.map((province) => ({ value: province, label: province })),
+  ], [form.province]);
+  const sharedLocationOptions = useMemo(
+    () => locationOptions.map((location) => ({ value: location, label: location })),
+    [locationOptions],
+  );
 
   const propertyTypeOptions = useMemo(() => {
     const options = new Set<string>(propertyTypes);
@@ -322,32 +333,26 @@ export function AdminPropertiesPage() {
               </label>
               <label className="admin-field">Enlace / slug<input onChange={(event) => setField('slug', event.target.value)} placeholder="Se genera del título" value={form.slug} /></label>
               <label className="admin-field">Provincia *
-                <select
-                  onChange={(event) => setForm((current) => ({ ...current, province: event.target.value, location: '' }))}
+                <AnchoredDropdown
+                  ariaLabel="Provincia"
+                  onChange={(province) => setForm((current) => ({ ...current, province, location: '' }))}
+                  options={provinceOptions}
+                  placeholder="Selecciona una provincia"
                   required
                   value={form.province}
-                >
-                  {form.province && !dominicanProvinces.some((province) => province === form.province)
-                    && <option value={form.province}>Provincia actual · {form.province}</option>}
-                  {dominicanProvinces.map((province) => <option key={province} value={province}>{province}</option>)}
-                </select>
-                <small className="admin-field-help">Con el menú abierto, escribe el nombre para encontrar la provincia.</small>
+                />
               </label>
               <label className="admin-field">Sector / municipio *
-                <input
-                  list="property-location-suggestions"
+                <AnchoredDropdown
+                  allowCustom
+                  ariaLabel="Sector / municipio"
                   maxLength={200}
-                  onChange={(event) => setField('location', event.target.value)}
-                  onClick={(event) => {
-                    if (typeof event.currentTarget.showPicker === 'function') event.currentTarget.showPicker();
-                  }}
+                  onChange={(location) => setField('location', location)}
+                  options={sharedLocationOptions}
                   placeholder="Escribe o elige un municipio"
                   required
                   value={form.location}
                 />
-                <datalist id="property-location-suggestions">
-                  {locationOptions.map((location) => <option key={location} value={location} />)}
-                </datalist>
                 {locationError && <small className="admin-field-help" role="alert">{locationError}</small>}
               </label>
               <label className="admin-field">Tipo *
