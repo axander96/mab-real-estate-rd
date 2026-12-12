@@ -39,7 +39,7 @@ async function responseError(response: Response) {
 
 export function AdminPropertiesPage() {
   const session = useAdminSession();
-  const { siteContent } = useCatalog();
+  const { properties: catalogProperties, siteContent, loading: catalogLoading, error: catalogError } = useCatalog();
   const [properties, setProperties] = useState<AdminProperty[]>([]);
   const [advisors, setAdvisors] = useState<AdminAdvisor[]>([]);
   const [form, setForm] = useState<AdminProperty>(blankProperty);
@@ -96,7 +96,8 @@ export function AdminPropertiesPage() {
 
   const locationOptions = useMemo(() => {
     const locations = new Map<string, string>();
-    properties.forEach((property) => {
+    const knownProperties = catalogLoading || catalogError ? properties : [...properties, ...catalogProperties];
+    knownProperties.forEach((property) => {
       if (property.province.toLocaleLowerCase() !== form.province.toLocaleLowerCase()) return;
       const location = property.location.trim();
       if (!location) return;
@@ -104,7 +105,7 @@ export function AdminPropertiesPage() {
       if (!locations.has(key)) locations.set(key, location);
     });
     return [...locations.values()].sort((a, b) => a.localeCompare(b, 'es'));
-  }, [form.province, properties]);
+  }, [catalogError, catalogLoading, catalogProperties, form.province, properties]);
 
   const propertyTypeOptions = useMemo(() => {
     const options = new Set<string>(propertyTypes);
