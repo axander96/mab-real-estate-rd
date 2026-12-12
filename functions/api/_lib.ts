@@ -86,6 +86,13 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
   const image = value.image;
   const price = value.price;
   const area = value.area;
+  const areaText = typeof area === 'string' ? area.trim() : '';
+  const areaIsValid = typeof area === 'number'
+    ? Number.isFinite(area) && area > 0
+    : typeof area === 'string'
+      && areaText.length <= 60
+      && /^\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)*$/.test(areaText)
+      && areaText.split('/').every((part) => Number(part.trim()) > 0);
   const optionalNumber = (field: unknown) => {
     if (field === '' || field === null || field === undefined) return undefined;
     return typeof field === 'number' && Number.isInteger(field) && field >= 0 ? field : undefined;
@@ -111,9 +118,7 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     || typeof price !== 'number'
     || !Number.isFinite(price)
     || price < 0
-    || typeof area !== 'number'
-    || !Number.isFinite(area)
-    || area <= 0
+    || !areaIsValid
     || title.length > 160
     || reference.length > 40
     || !optionalString(value.location)
@@ -157,7 +162,7 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     price: price as number,
     currency: currency as Currency,
     ...(period === 'mes' || period === 'noche' ? { period } : {}),
-    area: area as number,
+    area: typeof area === 'string' ? areaText : area as number,
     ...(optionalNumber(value.bedrooms) !== undefined && { bedrooms: optionalNumber(value.bedrooms) }),
     ...(optionalNumber(value.bathrooms) !== undefined && { bathrooms: optionalNumber(value.bathrooms) }),
     ...(optionalNumber(value.parking) !== undefined && { parking: optionalNumber(value.parking) }),

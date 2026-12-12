@@ -32,7 +32,7 @@ export interface Property {
   price: number;
   currency: Currency;
   period?: 'mes' | 'noche';
-  area: number;
+  area: number | string;
   bedrooms?: number;
   bathrooms?: number;
   parking?: number;

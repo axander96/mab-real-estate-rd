@@ -323,11 +323,11 @@ export function AdminPropertiesPage() {
                 <span className="admin-reference-field">
                   <span aria-hidden="true">MAB-</span>
                   <input
-                    inputMode="numeric"
+                    autoCapitalize="characters"
                     maxLength={36}
-                    onChange={(event) => setField('reference', `MAB-${event.target.value.replace(/\D/g, '')}`)}
+                    onChange={(event) => setField('reference', `MAB-${event.target.value.replace(/[^a-z0-9-]/gi, '').toUpperCase()}`)}
                     required
-                    value={form.reference.replace(/^MAB-/i, '').replace(/\D/g, '')}
+                    value={form.reference.replace(/^MAB-/i, '').replace(/[^a-z0-9-]/gi, '').toUpperCase()}
                   />
                 </span>
               </label>
@@ -380,7 +380,7 @@ export function AdminPropertiesPage() {
                   <option value="">No aplica</option><option value="mes">Por mes</option><option value="noche">Por noche</option>
                 </select>
               </label>
-              <label className="admin-field">Área (m²) *<input min="1" onChange={(event) => setField('area', Number(event.target.value))} required type="number" value={form.area} /></label>
+              <label className="admin-field">Área (m²) *<input autoComplete="off" maxLength={60} onChange={(event) => setField('area', event.target.value)} placeholder="Ej. 120.5 / 85" required type="text" value={form.area} /></label>
               <label className="admin-field">Habitaciones<input min="0" onChange={(event) => setField('bedrooms', event.target.value === '' ? undefined : Number(event.target.value))} type="number" value={form.bedrooms ?? ''} /></label>
               <label className="admin-field">Baños<input min="0" onChange={(event) => setField('bathrooms', event.target.value === '' ? undefined : Number(event.target.value))} type="number" value={form.bathrooms ?? ''} /></label>
               <label className="admin-field">Parqueos<input min="0" onChange={(event) => setField('parking', event.target.value === '' ? undefined : Number(event.target.value))} type="number" value={form.parking ?? ''} /></label>
