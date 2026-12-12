@@ -187,8 +187,9 @@ export function SiteLayout() {
               aria-label="Ingresar al panel de asesores y administrador"
               className="nav-login"
               onClick={() => setMenuOpen(false)}
+              reloadDocument
               title="Ingresar al panel"
-              to="/admin/login"
+              to="/admin"
             >
               <UserRoundCog aria-hidden="true" size={20} />
               <span className="nav-login-label">Ingresar</span>
