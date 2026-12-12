@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { useAdminSession } from '../AdminPage';
-import type { AdminAdvisor, AdminProperty, Currency, Operation } from '../../types';
+import { propertyTypes, type AdminAdvisor, type AdminProperty, type Currency, type Operation } from '../../types';
 import { AdminImagePicker } from './AdminImagePicker';
 import { PropertyDescriptionEditor } from './PropertyDescriptionEditor';
 import { siteImageOptions, uniqueImageOptions } from './adminImageOptions';
 import { dominicanProvinces } from '../../locations';
 import { formatPropertyLocation } from '../../data';
+import { useCatalog } from '../../CatalogContext';
 
 const priceFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
@@ -38,6 +39,7 @@ async function responseError(response: Response) {
 
 export function AdminPropertiesPage() {
   const session = useAdminSession();
+  const { siteContent } = useCatalog();
   const [properties, setProperties] = useState<AdminProperty[]>([]);
   const [advisors, setAdvisors] = useState<AdminAdvisor[]>([]);
   const [form, setForm] = useState<AdminProperty>(blankProperty);
@@ -104,6 +106,18 @@ export function AdminPropertiesPage() {
     return [...locations.values()].sort((a, b) => a.localeCompare(b, 'es'));
   }, [form.province, properties]);
 
+  const propertyTypeOptions = useMemo(() => {
+    const options = new Set<string>(propertyTypes);
+    siteContent.categories.forEach((category) => {
+      if (category.type.trim()) options.add(category.type.trim());
+    });
+    properties.forEach((property) => {
+      if (property.type.trim()) options.add(property.type.trim());
+    });
+    if (form.type.trim()) options.add(form.type.trim());
+    return [...options].sort((a, b) => a.localeCompare(b, 'es'));
+  }, [form.type, properties, siteContent.categories]);
+
   const setField = <K extends keyof AdminProperty>(key: K, value: AdminProperty[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
@@ -141,6 +155,15 @@ export function AdminPropertiesPage() {
     event.preventDefault();
     setError('');
     setNotice('');
+    const savedProvince = properties.find((property) => property.id === form.id)?.province;
+    if (
+      !dominicanProvinces.some((province) => province === form.province)
+      && form.province !== savedProvince
+    ) {
+      setError('Selecciona una provincia de las opciones disponibles.');
+      return;
+    }
+
     const payload: AdminProperty = {
       ...form,
       slug: form.slug || form.title.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
@@ -276,12 +299,20 @@ export function AdminPropertiesPage() {
               </label>
               <label className="admin-field">Enlace / slug<input onChange={(event) => setField('slug', event.target.value)} placeholder="Se genera del título" value={form.slug} /></label>
               <label className="admin-field">Provincia *
-                <select onChange={(event) => setForm((current) => ({ ...current, province: event.target.value, location: '' }))} required value={form.province}>
-                  <option value="">Selecciona una provincia</option>
+                <input
+                  list="property-province-suggestions"
+                  maxLength={100}
+                  onChange={(event) => setForm((current) => ({ ...current, province: event.target.value, location: '' }))}
+                  placeholder="Escribe para filtrar las provincias"
+                  required
+                  value={form.province}
+                />
+                <datalist id="property-province-suggestions">
                   {form.province && !dominicanProvinces.some((province) => province === form.province)
                     && <option value={form.province}>Provincia actual · {form.province}</option>}
-                  {dominicanProvinces.map((province) => <option key={province} value={province}>{province}</option>)}
-                </select>
+                  {dominicanProvinces.map((province) => <option key={province} value={province} />)}
+                </datalist>
+                <small className="admin-field-help">Escribe el nombre y selecciona una provincia de la lista.</small>
               </label>
               <label className="admin-field">Sector / municipio *
                 <input list="property-location-suggestions" maxLength={200} onChange={(event) => setField('location', event.target.value)} placeholder="Empieza a escribir para ver sectores existentes" required value={form.location} />
@@ -289,7 +320,12 @@ export function AdminPropertiesPage() {
                   {locationOptions.map((location) => <option key={location} value={location} />)}
                 </datalist>
               </label>
-              <label className="admin-field">Tipo *<input maxLength={80} onChange={(event) => setField('type', event.target.value)} required value={form.type} /></label>
+              <label className="admin-field">Tipo *
+                <select onChange={(event) => setField('type', event.target.value)} required value={form.type}>
+                  <option value="">Selecciona un tipo</option>
+                  {propertyTypeOptions.map((type) => <option key={type} value={type}>{type}</option>)}
+                </select>
+              </label>
               <label className="admin-field">Operación *
                 <select onChange={(event) => setField('operation', event.target.value as Operation)} value={form.operation}>
                   <option value="Venta">Venta</option><option value="Alquiler">Alquiler</option><option value="Vacacional">Vacacional</option>

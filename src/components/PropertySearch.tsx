@@ -1,7 +1,7 @@
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { Property, SearchFilters } from '../types';
+import { propertyTypes, type Property, type SearchFilters } from '../types';
 import { dominicanProvinces } from '../locations';
 
 const emptyFilters: SearchFilters = {
@@ -20,9 +20,10 @@ interface PropertySearchProps {
   initial?: Partial<SearchFilters>;
   onSearch?: (filters: SearchFilters) => void;
   properties: readonly Property[];
+  types?: readonly string[];
 }
 
-export function PropertySearch({ compact = false, initial, onSearch, properties }: PropertySearchProps) {
+export function PropertySearch({ compact = false, initial, onSearch, properties, types: configuredTypes = [] }: PropertySearchProps) {
   const [filters, setFilters] = useState<SearchFilters>({ ...emptyFilters, ...initial });
   const navigate = useNavigate();
   const locations = useMemo(() => {
@@ -33,6 +34,17 @@ export function PropertySearch({ compact = false, initial, onSearch, properties 
     if (filters.location) options.add(filters.location);
     return [...options].sort((a, b) => a.localeCompare(b, 'es'));
   }, [filters.location, filters.province, properties]);
+  const types = useMemo(() => {
+    const options = new Set<string>(propertyTypes);
+    configuredTypes.forEach((type) => {
+      if (type.trim()) options.add(type.trim());
+    });
+    properties.forEach((property) => {
+      if (property.type.trim()) options.add(property.type.trim());
+    });
+    if (filters.type.trim()) options.add(filters.type.trim());
+    return [...options].sort((a, b) => a.localeCompare(b, 'es'));
+  }, [configuredTypes, filters.type, properties]);
 
   useEffect(() => {
     setFilters({ ...emptyFilters, ...initial });
@@ -90,12 +102,7 @@ export function PropertySearch({ compact = false, initial, onSearch, properties 
           <span>Tipo de inmueble</span>
           <select value={filters.type} onChange={(event) => update('type', event.target.value)}>
             <option value="">Todos los tipos</option>
-            <option>Apartamento</option>
-            <option>Casa</option>
-            <option>Villa</option>
-            <option>Terreno</option>
-            <option>Local comercial</option>
-            <option>Proyectos en planos</option>
+            {types.map((type) => <option key={type} value={type}>{type}</option>)}
           </select>
         </label>
         <label>

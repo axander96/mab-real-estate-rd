@@ -23,7 +23,7 @@ function matches(property: Property, filters: SearchFilters) {
 export function PropertiesPage() {
   const [params, setParams] = useSearchParams();
   const [sort, setSort] = useState('newest');
-  const { advisors, properties, error: catalogError, loading } = useCatalog();
+  const { advisors, properties, siteContent, error: catalogError, loading } = useCatalog();
   const advisorSlug = params.get('advisor') ?? '';
   const advisor = advisors.find((item) => item.slug === advisorSlug);
   const filters = useMemo<SearchFilters>(() => ({
@@ -69,7 +69,7 @@ export function PropertiesPage() {
       </section>
       <section className="section catalog-section">
         <div className="container">
-          <PropertySearch compact initial={filters} onSearch={search} properties={properties} />
+          <PropertySearch compact initial={filters} onSearch={search} properties={properties} types={siteContent.categories.map((category) => category.type)} />
           {catalogError && <p className="catalog-error" role="alert">{catalogError}</p>}
           {advisor && <p className="advisor-filter-note">Propiedades publicadas por {advisor.name}</p>}
           {missingPriceCurrency && <p className="filter-feedback" role="status">Selecciona una moneda para aplicar un rango de precio; DOP y USD no se comparan entre sí.</p>}

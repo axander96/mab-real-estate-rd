@@ -34,7 +34,7 @@ export function HomePage() {
             </div>
           </div>
           <div className="hero-search">
-            <PropertySearch onSearch={goToSearch} properties={properties} />
+            <PropertySearch onSearch={goToSearch} properties={properties} types={siteContent.categories.map((category) => category.type)} />
           </div>
         </div>
       </section>

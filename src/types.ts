@@ -1,6 +1,14 @@
 export type Operation = 'Venta' | 'Alquiler' | 'Vacacional';
 export type Currency = 'DOP' | 'USD';
 export const HOME_PROPERTY_LIMIT = 6;
+export const propertyTypes = [
+  'Apartamento',
+  'Casa',
+  'Villa',
+  'Terreno',
+  'Local comercial',
+  'Proyectos en planos',
+] as const;
 export const mortgageBanks = [
   { id: 'banreservas', label: 'Banreservas' },
   { id: 'popular', label: 'Banco Popular' },
