@@ -70,3 +70,27 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
     return errorResponse('No se pudo actualizar el asesor.', 500);
   }
 };
+
+export const onRequestDelete: PagesFunction<Env, 'id', AdminContextData> = async ({ env, params, data }) => {
+  if (data.identity.role !== 'admin') return errorResponse('Solo administración puede eliminar asesores.', 403);
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
+  if (!id || id.length > 100) return errorResponse('El asesor no existe.', 404);
+
+  try {
+    const advisor = await env.DB.prepare(
+      "SELECT email FROM team_members WHERE id = ? AND role = 'advisor'",
+    ).bind(id).first<{ email: string }>();
+    if (!advisor) return errorResponse('El asesor no existe.', 404);
+
+    const [propertiesResult, advisorResult] = await env.DB.batch([
+      env.DB.prepare('DELETE FROM properties WHERE owner_email = ? COLLATE NOCASE').bind(advisor.email),
+      env.DB.prepare("DELETE FROM team_members WHERE id = ? AND role = 'advisor'").bind(id),
+    ]);
+    if (!advisorResult.meta.changes) return errorResponse('El asesor no existe.', 404);
+
+    return json({ deleted: true, deletedProperties: propertiesResult.meta.changes });
+  } catch (error) {
+    console.error('Unable to delete advisor', error);
+    return errorResponse('No se pudo eliminar el asesor y sus propiedades.', 500);
+  }
+};

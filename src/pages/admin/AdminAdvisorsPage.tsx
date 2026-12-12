@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Mail, Pencil, Plus, Save, ShieldCheck, X } from 'lucide-react';
+import { Mail, Pencil, Plus, Save, ShieldCheck, Trash2, X } from 'lucide-react';
 import type { AdminAdvisor } from '../../types';
 import { AdminImagePicker } from './AdminImagePicker';
 import { uniqueImageOptions } from './adminImageOptions';
@@ -27,6 +27,7 @@ export function AdminAdvisorsPage() {
   const [editingId, setEditingId] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState('');
   const [uploadingImages, setUploadingImages] = useState(0);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -100,6 +101,29 @@ export function AdminAdvisorsPage() {
     }
   };
 
+  const deleteAdvisor = async (advisor: AdminAdvisor) => {
+    if (!window.confirm(`¿Eliminar a ${advisor.name} y todas sus propiedades? Esta acción no se puede deshacer.`)) return;
+    setDeletingId(advisor.id);
+    setError('');
+    setNotice('');
+    try {
+      const response = await fetch(`/api/admin/advisors/${encodeURIComponent(advisor.id)}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error(await responseError(response));
+      const result = await response.json() as { deletedProperties: number };
+      if (editingId === advisor.id) {
+        setForm({ ...blankAdvisor });
+        setEditingId('');
+      }
+      setAdvisors((current) => current.filter((item) => item.id !== advisor.id));
+      const propertyLabel = result.deletedProperties === 1 ? 'propiedad' : 'propiedades';
+      setNotice(`Asesor eliminado junto con ${result.deletedProperties} ${propertyLabel}.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo eliminar el asesor.');
+    } finally {
+      setDeletingId('');
+    }
+  };
+
   return (
     <section className="admin-module">
       <div className="admin-module-heading">
@@ -122,7 +146,10 @@ export function AdminAdvisorsPage() {
                       <span>{advisor.email}</span>
                       <small className={advisor.active ? 'admin-status admin-status-published' : 'admin-status admin-status-draft'}>{advisor.active ? 'Acceso activo' : 'Acceso suspendido'}</small>
                     </div>
-                    <button aria-label={`Editar ${advisor.name}`} className="admin-icon-button" onClick={() => edit(advisor)} type="button"><Pencil size={16} /></button>
+                    <div className="admin-row-actions">
+                      <button aria-label={`Editar ${advisor.name}`} className="admin-icon-button" onClick={() => edit(advisor)} type="button"><Pencil size={16} /></button>
+                      <button aria-label={`Eliminar ${advisor.name}`} className="admin-icon-button" disabled={Boolean(deletingId)} onClick={() => void deleteAdvisor(advisor)} title="Eliminar asesor y sus propiedades" type="button"><Trash2 size={16} /></button>
+                    </div>
                   </article>
                 ))}
               </div>
