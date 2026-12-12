@@ -322,23 +322,16 @@ export function AdminPropertiesPage() {
               </label>
               <label className="admin-field">Enlace / slug<input onChange={(event) => setField('slug', event.target.value)} placeholder="Se genera del título" value={form.slug} /></label>
               <label className="admin-field">Provincia *
-                <input
-                  list="property-province-suggestions"
-                  maxLength={100}
+                <select
                   onChange={(event) => setForm((current) => ({ ...current, province: event.target.value, location: '' }))}
-                  onClick={(event) => {
-                    if (typeof event.currentTarget.showPicker === 'function') event.currentTarget.showPicker();
-                  }}
-                  placeholder="Escribe para filtrar las provincias"
                   required
                   value={form.province}
-                />
-                <datalist id="property-province-suggestions">
+                >
                   {form.province && !dominicanProvinces.some((province) => province === form.province)
                     && <option value={form.province}>Provincia actual · {form.province}</option>}
                   {dominicanProvinces.map((province) => <option key={province} value={province} />)}
-                </datalist>
-                <small className="admin-field-help">Escribe el nombre y selecciona una provincia de la lista.</small>
+                </select>
+                <small className="admin-field-help">Con el menú abierto, escribe el nombre para encontrar la provincia.</small>
               </label>
               <label className="admin-field">Sector / municipio *
                 <input
