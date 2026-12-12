@@ -177,7 +177,7 @@ function ContactRequestForm() {
       <label className="consent"><input name="consent" required type="checkbox" /><span>Autorizo guardar mis datos y compartirlos con FormSubmit para enviar esta consulta por correo. <Link to="/privacidad">Política de privacidad</Link>.</span></label>
       <button className="button button-primary" disabled={submitting} type="submit">{submitting ? 'Enviando…' : 'Enviar mensaje'}</button>
       <small className="form-privacy">Tus datos se utilizarán únicamente para responder y dar seguimiento a tu consulta.</small>
-      {feedback && <p className="form-feedback" role="status">{feedback}</p>}
+      {feedback && <p className="form-feedback form-feedback-success" role="status">{feedback}</p>}
       {error && <p className="form-feedback form-feedback-error" role="alert">{error}</p>}
     </form>
   );
