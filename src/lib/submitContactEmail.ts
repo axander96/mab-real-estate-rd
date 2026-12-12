@@ -6,6 +6,10 @@ interface ContactEmail {
   message: string;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export async function submitContactEmail(contact: ContactEmail): Promise<void> {
   const response = await fetch('https://formsubmit.co/ajax/contacto@mabrealestaterd.com', {
     method: 'POST',
@@ -14,6 +18,7 @@ export async function submitContactEmail(contact: ContactEmail): Promise<void> {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
+      _url: new URL('/contacto', window.location.origin).toString(),
       _subject: contact.reason,
       _template: 'table',
       _replyto: contact.email,
@@ -24,8 +29,11 @@ export async function submitContactEmail(contact: ContactEmail): Promise<void> {
       Mensaje: contact.message,
     }),
   });
-  const result = await response.json().catch(() => null) as { success?: unknown } | null;
-  if (!response.ok || (result?.success !== true && result?.success !== 'true')) {
-    throw new Error('FormSubmit no pudo aceptar la consulta.');
+  const result: unknown = await response.json().catch(() => null);
+  const accepted = isRecord(result) && (result.success === true || result.success === 'true');
+  if (!response.ok || !accepted) {
+    const error = isRecord(result) && typeof result.error === 'string' ? result.error : '';
+    const message = isRecord(result) && typeof result.message === 'string' ? result.message : '';
+    throw new Error((message || error || `Respuesta HTTP ${response.status}`).slice(0, 240));
   }
 }

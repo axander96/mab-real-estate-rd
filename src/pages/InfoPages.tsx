@@ -158,7 +158,8 @@ function ContactRequestForm() {
     } catch (cause) {
       if (requestSaved) {
         form.reset();
-        setError('Tu consulta quedó registrada, pero no se pudo enviar el aviso por correo. El equipo puede verla en su bandeja administrativa; no es necesario enviarla de nuevo.');
+        const detail = cause instanceof Error ? ` Detalle: ${cause.message}` : '';
+        setError(`Tu consulta quedó registrada, pero no se pudo enviar el aviso por correo. El equipo puede verla en su bandeja administrativa; no es necesario enviarla de nuevo.${detail}`);
       } else {
         setError(cause instanceof Error ? cause.message : 'No se pudo enviar tu mensaje.');
       }
