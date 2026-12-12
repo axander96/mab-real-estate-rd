@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Building2, ExternalLink, FileText, Landmark, LayoutDashboard, LogOut, MessageSquareText, Users } from 'lucide-react';
 import { Link, NavLink, Navigate, Outlet, useOutletContext } from 'react-router-dom';
 import type { AdminSession } from '../types';
@@ -15,6 +15,8 @@ export function AdminPage() {
   const [session, setSession] = useState<AdminSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadError, setUnreadError] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -35,6 +37,43 @@ export function AdminPage() {
       .finally(() => setLoading(false));
     return () => controller.abort();
   }, []);
+
+  const refreshUnreadCount = useCallback(async (signal: AbortSignal) => {
+    const response = await fetch('/api/admin/lead-read-status', { signal });
+    if (!response.ok) throw new Error(await responseError(response));
+    const result = await response.json() as { unreadCount?: unknown };
+    if (typeof result.unreadCount !== 'number' || !Number.isSafeInteger(result.unreadCount) || result.unreadCount < 0) {
+      throw new Error('El contador de consultas devolvió un valor no válido.');
+    }
+    setUnreadCount(result.unreadCount);
+    setUnreadError('');
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    const controller = new AbortController();
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      void refreshUnreadCount(controller.signal).catch((cause: unknown) => {
+        if (controller.signal.aborted) return;
+        setUnreadError(cause instanceof Error ? cause.message : 'No se pudo actualizar el contador de consultas.');
+      });
+    };
+    const handleReadStatusChange = () => refresh();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    const interval = window.setInterval(refresh, 5000);
+    window.addEventListener('lead-read-status-changed', handleReadStatusChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    refresh();
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+      window.removeEventListener('lead-read-status-changed', handleReadStatusChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [session, refreshUnreadCount]);
 
   if (loading) {
     return <main className="admin-gate"><span className="admin-brand-mark">MAB</span><p>Verificando el acceso seguro…</p></main>;
@@ -83,9 +122,13 @@ export function AdminPage() {
           {links.map(({ to, label, icon: Icon, end }) => (
             <NavLink className={({ isActive }) => `admin-nav-link${isActive ? ' is-active' : ''}`} end={end} key={to} to={to}>
               <Icon aria-hidden="true" size={18} /><span>{label}</span>
+              {to === '/admin/contacts' && unreadCount > 0 && (
+                <span aria-label={`${unreadCount} mensajes sin leer`} className="admin-nav-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+              )}
             </NavLink>
           ))}
         </nav>
+        {unreadError && <p className="admin-nav-error" role="alert">{unreadError}</p>}
         <div className="admin-sidebar-bottom">
           <Link className="admin-nav-link" to="/"><ExternalLink aria-hidden="true" size={18} /><span>Ver sitio público</span></Link>
           <a className="admin-nav-link" href={publicLogoutUrl}><LogOut aria-hidden="true" size={18} /><span>Cerrar sesión</span></a>

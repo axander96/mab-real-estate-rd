@@ -40,6 +40,15 @@ export function AdminLeadsPage() {
       setLeads(result.items);
       setTotal(result.total);
       setPageSize(result.pageSize);
+      if (result.items.length) {
+        const readResponse = await fetch('/api/admin/lead-read-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ leadIds: result.items.map((lead) => lead.id) }),
+        });
+        if (!readResponse.ok) throw new Error(await responseError(readResponse));
+        window.dispatchEvent(new Event('lead-read-status-changed'));
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudieron cargar las consultas.');
     } finally {
