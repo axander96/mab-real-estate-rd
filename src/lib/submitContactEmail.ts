@@ -20,12 +20,12 @@ export async function submitContactEmail(contact: ContactEmail): Promise<void> {
     body: JSON.stringify({
       _url: new URL('/contacto', window.location.origin).toString(),
       _subject: contact.reason,
-      _template: 'table',
+      _template: 'box',
       _replyto: contact.email,
-      Nombre: contact.name,
-      Correo: contact.email,
-      Teléfono: contact.phone,
-      Motivo: contact.reason,
+      'Nombre completo': contact.name,
+      'Correo electrónico': contact.email,
+      'Teléfono de contacto': contact.phone,
+      'Motivo de contacto': contact.reason,
       Mensaje: contact.message,
     }),
   });
