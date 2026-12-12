@@ -91,6 +91,7 @@ export interface AdminLead {
   reason: string;
   propertyTitle: string | null;
   propertyReference: string | null;
+  advisorName: string | null;
   consentAt: string;
   submittedAt: string;
 }

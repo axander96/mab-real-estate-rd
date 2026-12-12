@@ -82,7 +82,7 @@ export function AdminLeadsPage() {
                 <article className="admin-lead-card" key={lead.id}>
                   <div className="admin-lead-header">
                     <div>
-                      <span className="admin-lead-type">{lead.source === 'property' ? 'Consulta de propiedad' : 'Formulario de contacto'}</span>
+                      <span className="admin-lead-type">{lead.source === 'property' ? 'Formulario de consulta de propiedad' : 'Formulario general de contacto'}</span>
                       <h2>{lead.name}</h2>
                       <time dateTime={lead.submittedAt}>Recibida: {formatDate(lead.submittedAt)}</time>
                     </div>
@@ -102,7 +102,10 @@ export function AdminLeadsPage() {
                     <a href={`tel:${lead.phone.replace(/[^\d+]/g, '')}`}><Phone aria-hidden="true" size={14} /> {lead.phone}</a>
                   </div>
                   {lead.source === 'property' ? (
-                    <p className="admin-lead-property">Propiedad consultada: {lead.propertyTitle ?? 'No disponible'}{lead.propertyReference ? ` · Ref. ${lead.propertyReference}` : ''}</p>
+                    <>
+                      <p className="admin-lead-property">Propiedad consultada: {lead.propertyTitle ?? 'No disponible'}{lead.propertyReference ? ` · Ref. ${lead.propertyReference}` : ''}</p>
+                      <p className="admin-lead-property">Asesor asignado: {lead.advisorName ?? 'Sin asesor asignado'}</p>
+                    </>
                   ) : (
                     <p className="admin-lead-property">Motivo: {lead.reason}</p>
                   )}

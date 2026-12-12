@@ -45,14 +45,26 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   let propertyTitle: string | null = null;
   let propertyReference: string | null = null;
+  let advisorName: string | null = null;
   if (source === 'property') {
     try {
       const property = await env.DB.prepare(
-        'SELECT title, reference FROM properties WHERE id = ? AND status = ?',
-      ).bind(propertyId, 'published').first<{ title: string; reference: string }>();
+        `SELECT p.title, p.reference,
+          COALESCE(advisor.name, json_extract(p.data_json, '$.advisorName')) AS advisor_name
+        FROM properties p
+        LEFT JOIN team_members advisor
+          ON advisor.role = 'advisor'
+          AND advisor.email = COALESCE(p.owner_email, json_extract(p.data_json, '$.advisorEmail')) COLLATE NOCASE
+        WHERE p.id = ? AND p.status = ?`,
+      ).bind(propertyId, 'published').first<{
+        title: string;
+        reference: string;
+        advisor_name: string | null;
+      }>();
       if (!property) return errorResponse('La propiedad ya no está disponible para consultas.', 400);
       propertyTitle = property.title;
       propertyReference = property.reference;
+      advisorName = property.advisor_name;
     } catch (error) {
       console.error('Unable to validate property inquiry', error);
       return errorResponse('No se pudo validar la propiedad. Inténtalo de nuevo.', 500);
@@ -63,7 +75,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const submittedAt = new Date().toISOString();
   try {
     await env.DB.prepare(
-      'INSERT INTO leads (id, name, email, phone, message, source, reason, property_id, property_title, property_reference, consent_at, submitted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO leads (id, name, email, phone, message, source, reason, property_id, property_title, property_reference, advisor_name, consent_at, submitted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     ).bind(
       id,
       name,
@@ -75,6 +87,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       source === 'property' ? propertyId : null,
       propertyTitle,
       propertyReference,
+      advisorName,
       submittedAt,
       submittedAt,
     ).run();

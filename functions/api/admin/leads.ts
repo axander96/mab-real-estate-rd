@@ -14,7 +14,16 @@ export const onRequestGet: PagesFunction<Env, string, AdminContextData> = async 
     const [count, rows] = await Promise.all([
       env.DB.prepare('SELECT COUNT(*) AS total FROM leads').first<{ total: number }>(),
       env.DB.prepare(
-        'SELECT id, name, email, phone, message, source, reason, property_title AS propertyTitle, property_reference AS propertyReference, consent_at AS consentAt, submitted_at AS submittedAt FROM leads ORDER BY submitted_at DESC, id DESC LIMIT ? OFFSET ?',
+        `SELECT l.id, l.name, l.email, l.phone, l.message, l.source, l.reason,
+          l.property_title AS propertyTitle, l.property_reference AS propertyReference,
+          COALESCE(l.advisor_name, advisor.name, json_extract(p.data_json, '$.advisorName')) AS advisorName,
+          l.consent_at AS consentAt, l.submitted_at AS submittedAt
+        FROM leads l
+        LEFT JOIN properties p ON p.id = l.property_id
+        LEFT JOIN team_members advisor
+          ON advisor.role = 'advisor'
+          AND advisor.email = COALESCE(p.owner_email, json_extract(p.data_json, '$.advisorEmail')) COLLATE NOCASE
+        ORDER BY l.submitted_at DESC, l.id DESC LIMIT ? OFFSET ?`,
       ).bind(PAGE_SIZE, offset).all(),
     ]);
     if (!count) throw new Error('Contact count query returned no result.');
