@@ -816,8 +816,9 @@ h1, h2, h3, p { margin-top: 0; }
   .footer-main { gap: 28px 15px; }
   .footer-column a, .footer-column span { font-size: 9px; }
   .footer-bottom { align-items: flex-start; flex-direction: column; justify-content: center; padding-top: 10px; padding-bottom: 10px; }
-  .search-compact .search-fields, .search-advanced { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .search-compact .search-fields, .search-advanced { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .search-compact { padding: 14px; }
+  .search-compact input, .search-compact select { height: 42px; min-height: 42px; }
   .catalog-toolbar { align-items: flex-start; flex-direction: column; gap: 10px; }
   .sort-control select { max-width: none; }
   .detail-gallery { height: 270px; grid-template-columns: 1fr; }
