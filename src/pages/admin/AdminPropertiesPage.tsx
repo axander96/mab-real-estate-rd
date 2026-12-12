@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Pencil, Plus, RotateCcw, Save, Trash2, X } from 'lucide-react';
 import { useAdminSession } from '../AdminPage';
 import { propertyTypes, type AdminAdvisor, type AdminProperty, type Currency, type Operation, type PropertyLocationOption } from '../../types';
 import { AnchoredDropdown, type AnchoredDropdownOption } from '../../components/AnchoredDropdown';
@@ -34,6 +34,7 @@ const blankProperty: AdminProperty = {
   featured: false,
   reference: '',
   status: 'draft',
+  sold: false,
   ownerEmail: undefined,
 };
 
@@ -54,6 +55,7 @@ export function AdminPropertiesPage() {
   const [loading, setLoading] = useState(true);
   const [apiReady, setApiReady] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [updatingSoldPropertyId, setUpdatingSoldPropertyId] = useState<string | null>(null);
   const [uploadingImages, setUploadingImages] = useState(0);
   const [error, setError] = useState('');
   const [advisorError, setAdvisorError] = useState('');
@@ -244,6 +246,28 @@ export function AdminPropertiesPage() {
     }
   };
 
+  const toggleSoldStatus = async (property: AdminProperty) => {
+    const sold = property.sold !== true;
+    setError('');
+    setNotice('');
+    setUpdatingSoldPropertyId(property.id);
+    try {
+      const response = await fetch(`/api/admin/properties/${encodeURIComponent(property.id)}/sold`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sold }),
+      });
+      if (!response.ok) throw new Error(await responseError(response));
+      setForm((current) => current.id === property.id ? { ...current, sold } : current);
+      setNotice(sold ? 'Propiedad marcada como vendida.' : 'Propiedad marcada como disponible.');
+      await loadProperties();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo actualizar el estado de venta.');
+    } finally {
+      setUpdatingSoldPropertyId(null);
+    }
+  };
+
   return (
     <section className="admin-module">
       <div className="admin-module-heading">
@@ -277,8 +301,20 @@ export function AdminPropertiesPage() {
                       <span>{property.reference} · {formatPropertyLocation(property)}</span>
                       {session.role === 'admin' && <span>{property.ownerEmail ? `Asesor: ${property.ownerEmail}` : 'Sin asesor asignado'}</span>}
                       <small className={`admin-status admin-status-${property.status}`}>{property.status === 'published' ? 'Publicada' : 'Borrador'}</small>
+                      {property.sold && <small className="admin-status admin-status-sold">Vendida</small>}
                     </div>
                     <div className="admin-row-actions">
+                      {property.status === 'published' && (
+                        <button
+                          aria-label={property.sold ? `Marcar ${property.title} como disponible` : `Marcar ${property.title} como vendida`}
+                          disabled={updatingSoldPropertyId === property.id}
+                          onClick={() => void toggleSoldStatus(property)}
+                          title={property.sold ? 'Marcar como disponible' : 'Marcar como vendida'}
+                          type="button"
+                        >
+                          {property.sold ? <RotateCcw size={16} /> : <CheckCircle2 size={16} />}
+                        </button>
+                      )}
                       <button aria-label={`Editar ${property.title}`} onClick={() => editProperty(property)} type="button"><Pencil size={16} /></button>
                       <button aria-label={`Eliminar ${property.title}`} onClick={() => void deleteProperty(property)} type="button"><Trash2 size={16} /></button>
                     </div>

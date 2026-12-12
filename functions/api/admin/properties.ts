@@ -54,6 +54,7 @@ export const onRequestPost: PagesFunction<Env, string, AdminContextData> = async
   const id = crypto.randomUUID();
   const parsed = parseProperty(propertyBody, id, ownerEmail);
   if (!parsed) return errorResponse('Revisa los campos obligatorios de la propiedad.', 400);
+  if (parsed.property.sold) return errorResponse('Las propiedades nuevas no se pueden marcar como vendidas.', 400);
   if (data.identity.role === 'admin' && parsed.status === 'published' && parsed.property.featured) {
     try {
       if (!await hasHomepagePropertySlot(env.DB)) {

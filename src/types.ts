@@ -41,6 +41,7 @@ export interface Property {
   description: string;
   amenities: string[];
   featured: boolean;
+  sold?: boolean;
   reference: string;
   advisorName?: string;
   advisorWhatsapp?: string;

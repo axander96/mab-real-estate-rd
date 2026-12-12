@@ -133,6 +133,7 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     || !optionalNumberIsValid(value.bathrooms)
     || !optionalNumberIsValid(value.parking)
     || typeof value.featured !== 'boolean'
+    || (value.sold !== undefined && typeof value.sold !== 'boolean')
     || (value.advisorName !== undefined && value.advisorName !== null && typeof value.advisorName !== 'string')
     || advisorName.length > 120
     || (value.advisorWhatsapp !== undefined && value.advisorWhatsapp !== null && typeof value.advisorWhatsapp !== 'string')
@@ -171,6 +172,7 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     description: optionalString(value.description).slice(0, 5000),
     amenities: amenities.map((item) => String(item).trim()).filter(Boolean),
     featured: value.featured === true,
+    sold: value.sold === true,
     reference: reference.slice(0, 40),
     status: status as ListingStatus,
     ...(ownerEmail && { ownerEmail }),

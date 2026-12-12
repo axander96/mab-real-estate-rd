@@ -10,9 +10,11 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
     return errorResponse('El cuerpo de la solicitud debe ser JSON válido.', 400);
   }
 
-  let existing: { owner_email: string | null } | null;
+  let existing: { owner_email: string | null; sold: number | null } | null;
   try {
-    existing = await env.DB.prepare('SELECT owner_email FROM properties WHERE id = ?').bind(id).first<{ owner_email: string | null }>();
+    existing = await env.DB.prepare(
+      "SELECT owner_email, json_extract(data_json, '$.sold') AS sold FROM properties WHERE id = ?",
+    ).bind(id).first<{ owner_email: string | null; sold: number | null }>();
   } catch (error) {
     console.error('Unable to verify property ownership', error);
     return errorResponse('No se pudo validar la propiedad.', 503);
@@ -60,6 +62,7 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
 
   const parsed = parseProperty(propertyBody, id, ownerEmail);
   if (!parsed) return errorResponse('Revisa los campos obligatorios de la propiedad.', 400);
+  const property = { ...parsed.property, sold: existing.sold === 1 };
   if (data.identity.role === 'admin' && parsed.status === 'published' && parsed.property.featured) {
     try {
       if (!await hasHomepagePropertySlot(env.DB, id)) {
@@ -75,9 +78,9 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
   try {
     const result = await env.DB.prepare(
       "UPDATE properties SET slug = ?, title = ?, reference = ?, status = ?, data_json = ?, owner_email = ?, updated_at = ?, published_at = CASE WHEN ? = 'published' THEN COALESCE(published_at, ?) ELSE NULL END WHERE id = ?",
-    ).bind(parsed.property.slug, parsed.property.title, parsed.property.reference, parsed.status, JSON.stringify(parsed.property), ownerEmail ?? null, now, parsed.status, now, id).run();
+    ).bind(property.slug, property.title, property.reference, parsed.status, JSON.stringify(property), ownerEmail ?? null, now, parsed.status, now, id).run();
     if (!result.meta.changes) return errorResponse('La propiedad no existe.', 404);
-    return json(parsed.property);
+    return json(property);
   } catch (error) {
     console.error('Unable to update property', error);
     if (error instanceof Error && error.message.includes('UNIQUE constraint failed')) {

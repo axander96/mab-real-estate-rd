@@ -39,6 +39,7 @@ function Gallery({ property }: { property: Property }) {
       <div className="detail-gallery">
         <button className="gallery-main" onClick={() => setOpen(true)} type="button" aria-label="Ampliar fotografía principal">
           <img alt={`Imagen ilustrativa ${active + 1} de ${property.title}`} src={photos[active]} />
+          {property.sold && <span className="property-sold-badge">Vendida</span>}
           <span className="gallery-expand"><Expand size={16} /> Ver galería</span>
           <span className="gallery-counter">{active + 1} / {photos.length}</span>
         </button>
