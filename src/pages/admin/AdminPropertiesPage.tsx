@@ -326,6 +326,9 @@ export function AdminPropertiesPage() {
                   list="property-province-suggestions"
                   maxLength={100}
                   onChange={(event) => setForm((current) => ({ ...current, province: event.target.value, location: '' }))}
+                  onClick={(event) => {
+                    if (typeof event.currentTarget.showPicker === 'function') event.currentTarget.showPicker();
+                  }}
                   placeholder="Escribe para filtrar las provincias"
                   required
                   value={form.province}
@@ -338,7 +341,17 @@ export function AdminPropertiesPage() {
                 <small className="admin-field-help">Escribe el nombre y selecciona una provincia de la lista.</small>
               </label>
               <label className="admin-field">Sector / municipio *
-                <input list="property-location-suggestions" maxLength={200} onChange={(event) => setField('location', event.target.value)} placeholder="Empieza a escribir para ver sectores existentes" required value={form.location} />
+                <input
+                  list="property-location-suggestions"
+                  maxLength={200}
+                  onChange={(event) => setField('location', event.target.value)}
+                  onClick={(event) => {
+                    if (typeof event.currentTarget.showPicker === 'function') event.currentTarget.showPicker();
+                  }}
+                  placeholder="Escribe o elige un municipio"
+                  required
+                  value={form.location}
+                />
                 <datalist id="property-location-suggestions">
                   {locationOptions.map((location) => <option key={location} value={location} />)}
                 </datalist>
