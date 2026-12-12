@@ -58,7 +58,9 @@ export function AdminPage() {
       { to: '/admin/bank-links', label: 'Enlaces bancarios', icon: Landmark, end: false },
       { to: '/admin/contacts', label: 'Contactos', icon: MessageSquareText, end: false },
       { to: '/admin/content', label: 'Contenido del sitio', icon: FileText, end: false },
-    ] : []),
+    ] : [
+      { to: '/admin/contacts', label: 'Consultas', icon: MessageSquareText, end: false },
+    ]),
   ];
 
   return (

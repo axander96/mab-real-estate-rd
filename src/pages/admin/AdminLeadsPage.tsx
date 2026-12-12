@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Mail, Phone, Trash2 } from 'lucide-react';
+import { useAdminSession } from '../AdminPage';
 import type { AdminLead } from '../../types';
 
 interface LeadsPageResponse {
@@ -19,6 +20,8 @@ function formatDate(value: string) {
 }
 
 export function AdminLeadsPage() {
+  const { role } = useAdminSession();
+  const isAdmin = role === 'admin';
   const [leads, setLeads] = useState<AdminLead[]>([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -38,7 +41,7 @@ export function AdminLeadsPage() {
       setTotal(result.total);
       setPageSize(result.pageSize);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudieron cargar los contactos.');
+      setError(cause instanceof Error ? cause.message : 'No se pudieron cargar las consultas.');
     } finally {
       setLoading(false);
     }
@@ -68,14 +71,25 @@ export function AdminLeadsPage() {
   return (
     <section className="admin-module">
       <div className="admin-module-heading">
-        <div><span className="admin-eyebrow">Solicitudes recibidas</span><h1>Contactos</h1><p>Consultas enviadas desde los formularios del sitio. Solo administración puede acceder a estos datos.</p></div>
+        <div>
+          <span className="admin-eyebrow">{isAdmin ? 'Solicitudes recibidas' : 'Mensajes de tus propiedades'}</span>
+          <h1>{isAdmin ? 'Contactos' : 'Consultas'}</h1>
+          <p>{isAdmin ? 'Consultas enviadas desde los formularios del sitio.' : 'Mensajes enviados por clientes interesados en las propiedades que tienes asignadas.'}</p>
+        </div>
       </div>
       <div className="admin-module-body">
         {error && <p className="admin-message admin-message-error" role="alert">{error}</p>}
         <div className="admin-panel">
-          <div className="admin-panel-heading"><div><h2>Bandeja de contactos</h2><p>{total} {total === 1 ? 'consulta recibida' : 'consultas recibidas'}</p></div></div>
-          {loading && !leads.length ? <p className="admin-empty">Cargando contactos…</p> : null}
-          {!loading && !leads.length && !error ? <p className="admin-empty">Todavía no hay consultas recibidas.</p> : null}
+          <div className="admin-panel-heading">
+            <div>
+              <h2>{isAdmin ? 'Bandeja de contactos' : 'Bandeja de consultas'}</h2>
+              <p>{total} {isAdmin
+                ? total === 1 ? 'consulta recibida' : 'consultas recibidas'
+                : total === 1 ? 'consulta de una propiedad asignada' : 'consultas de propiedades asignadas'}</p>
+            </div>
+          </div>
+          {loading && !leads.length ? <p className="admin-empty">Cargando consultas…</p> : null}
+          {!loading && !leads.length && !error ? <p className="admin-empty">{isAdmin ? 'Todavía no hay consultas recibidas.' : 'Todavía no hay consultas de tus propiedades.'}</p> : null}
           {leads.length > 0 && (
             <div className="admin-lead-list">
               {leads.map((lead) => (
@@ -86,16 +100,18 @@ export function AdminLeadsPage() {
                       <h2>{lead.name}</h2>
                       <time dateTime={lead.submittedAt}>Recibida: {formatDate(lead.submittedAt)}</time>
                     </div>
-                    <button
-                      aria-label={`Eliminar consulta de ${lead.name}`}
-                      className="admin-icon-button"
-                      disabled={deletingId !== ''}
-                      onClick={() => void removeLead(lead)}
-                      title="Eliminar consulta"
-                      type="button"
-                    >
-                      <Trash2 aria-hidden="true" size={15} />
-                    </button>
+                    {isAdmin && (
+                      <button
+                        aria-label={`Eliminar consulta de ${lead.name}`}
+                        className="admin-icon-button"
+                        disabled={deletingId !== ''}
+                        onClick={() => void removeLead(lead)}
+                        title="Eliminar consulta"
+                        type="button"
+                      >
+                        <Trash2 aria-hidden="true" size={15} />
+                      </button>
+                    )}
                   </div>
                   <div className="admin-lead-details">
                     <a href={`mailto:${lead.email}`}><Mail aria-hidden="true" size={14} /> {lead.email}</a>

@@ -20,10 +20,10 @@ export default function App() {
       <Route path="admin" element={<AdminPage />}>
         <Route index element={<AdminDashboard />} />
         <Route path="properties" element={<AdminPropertiesPage />} />
+        <Route path="contacts" element={<AdminLeadsPage />} />
         <Route element={<RequireAdmin />}>
           <Route path="advisors" element={<AdminAdvisorsPage />} />
           <Route path="bank-links" element={<AdminBankLinksPage />} />
-          <Route path="contacts" element={<AdminLeadsPage />} />
           <Route path="content" element={<AdminContentPage />} />
         </Route>
       </Route>
