@@ -3,6 +3,9 @@ import { Building2, ExternalLink, FileText, Landmark, LayoutDashboard, LogOut, M
 import { Link, NavLink, Navigate, Outlet, useOutletContext } from 'react-router-dom';
 import type { AdminSession } from '../types';
 
+const adminReloginUrl = '/cdn-cgi/access/logout?returnTo=https%3A%2F%2Fwww.mabrealestaterd.com%2Fadmin';
+const publicLogoutUrl = '/cdn-cgi/access/logout?returnTo=https%3A%2F%2Fwww.mabrealestaterd.com%2F';
+
 async function responseError(response: Response) {
   const body = await response.json().catch(() => null) as { error?: string } | null;
   return body?.error ?? `La solicitud falló (${response.status}).`;
@@ -23,7 +26,11 @@ export function AdminPage() {
       .then(setSession)
       .catch((cause: unknown) => {
         if (cause instanceof DOMException && cause.name === 'AbortError') return;
-        setError(cause instanceof Error ? cause.message : 'No se pudo validar el acceso.');
+        setError(
+          cause instanceof TypeError
+            ? 'No se pudo conectar con Cloudflare Access. Intenta iniciar sesión de nuevo. Si el problema continúa, revisa que las rutas /admin y /api/admin/* estén protegidas por la misma aplicación de Access.'
+            : cause instanceof Error ? cause.message : 'No se pudo validar el acceso.',
+        );
       })
       .finally(() => setLoading(false));
     return () => controller.abort();
@@ -38,7 +45,7 @@ export function AdminPage() {
         <span className="admin-brand-mark">MAB</span>
         <h1>Acceso al panel</h1>
         <p role="alert">{error || 'No tienes permiso para entrar a este panel.'}</p>
-        <a className="button button-outline" href="/cdn-cgi/access/logout?returnTo=%2F">Volver a iniciar sesión</a>
+        <a className="button button-outline" href={adminReloginUrl}>Volver a iniciar sesión</a>
       </main>
     );
   }
@@ -79,7 +86,7 @@ export function AdminPage() {
         </nav>
         <div className="admin-sidebar-bottom">
           <Link className="admin-nav-link" to="/"><ExternalLink aria-hidden="true" size={18} /><span>Ver sitio público</span></Link>
-          <a className="admin-nav-link" href="/cdn-cgi/access/logout?returnTo=%2F"><LogOut aria-hidden="true" size={18} /><span>Cerrar sesión</span></a>
+          <a className="admin-nav-link" href={publicLogoutUrl}><LogOut aria-hidden="true" size={18} /><span>Cerrar sesión</span></a>
         </div>
       </aside>
       <div className="admin-main">
