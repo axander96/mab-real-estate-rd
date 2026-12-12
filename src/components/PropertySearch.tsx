@@ -37,7 +37,7 @@ export function PropertySearch({ compact = false, initial, onSearch, properties,
   }, [filters.location, filters.province, properties]);
   const provinceOptions = useMemo<AnchoredDropdownOption[]>(() => [
     { value: '', label: 'Todas las provincias' },
-    ...(filters.province && !dominicanProvinces.includes(filters.province)
+    ...(filters.province && !dominicanProvinces.some((province) => province === filters.province)
       ? [{ value: filters.province, label: `Provincia actual · ${filters.province}` }]
       : []),
     ...dominicanProvinces.map((province) => ({ value: province, label: province })),

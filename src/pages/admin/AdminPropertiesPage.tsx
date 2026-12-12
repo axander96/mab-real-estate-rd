@@ -130,7 +130,7 @@ export function AdminPropertiesPage() {
     return [...locations.values()].sort((a, b) => a.localeCompare(b, 'es'));
   }, [form.province, properties, sharedLocations]);
   const provinceOptions = useMemo<AnchoredDropdownOption[]>(() => [
-    ...(form.province && !dominicanProvinces.includes(form.province)
+    ...(form.province && !dominicanProvinces.some((province) => province === form.province)
       ? [{ value: form.province, label: `Provincia actual · ${form.province}` }]
       : []),
     ...dominicanProvinces.map((province) => ({ value: province, label: province })),
