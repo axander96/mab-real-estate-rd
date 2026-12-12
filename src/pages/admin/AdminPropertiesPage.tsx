@@ -329,7 +329,7 @@ export function AdminPropertiesPage() {
                 >
                   {form.province && !dominicanProvinces.some((province) => province === form.province)
                     && <option value={form.province}>Provincia actual · {form.province}</option>}
-                  {dominicanProvinces.map((province) => <option key={province} value={province} />)}
+                  {dominicanProvinces.map((province) => <option key={province} value={province}>{province}</option>)}
                 </select>
                 <small className="admin-field-help">Con el menú abierto, escribe el nombre para encontrar la provincia.</small>
               </label>
