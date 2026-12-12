@@ -21,6 +21,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const source = body.source === 'contact' || body.source === 'property' ? body.source : null;
   const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
   const propertyId = typeof body.propertyId === 'string' ? body.propertyId.trim() : '';
+  const invalidPropertyId = body.propertyId !== undefined
+    && body.propertyId !== null
+    && (source !== 'property' || typeof body.propertyId !== 'string' || propertyId.length > 100);
 
   if (
     name.length < 2
@@ -34,6 +37,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     || !source
     || (source === 'contact' && (!reason || reason.length > 120 || !message))
     || (source === 'property' && (!propertyId || propertyId.length > 100))
+    || invalidPropertyId
     || body.consent !== true
   ) {
     return errorResponse('Revisa los campos y autoriza el uso de tus datos para responder a esta solicitud.', 400);

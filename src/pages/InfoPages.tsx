@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { AdvisorCard } from '../components/AdvisorCard';
 import { SocialLinks } from '../components/SocialLinks';
 import { company, formatPhone, photoSet, whatsappUrl } from '../data';
+import { submitContactEmail } from '../lib/submitContactEmail';
 import { submitLead } from '../lib/submitLead';
 import { useCatalog } from '../CatalogContext';
 
@@ -128,23 +129,39 @@ function ContactRequestForm() {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    const consent = data.get('consent') === 'on';
+    if (!consent) {
+      setError('Debes marcar la casilla de autorización para enviar tu consulta.');
+      return;
+    }
+    const lead = {
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      phone: String(data.get('phone') ?? ''),
+      reason: String(data.get('reason') ?? ''),
+      message: String(data.get('message') ?? ''),
+    };
     setFeedback('');
     setError('');
     setSubmitting(true);
+    let requestSaved = false;
     try {
       await submitLead({
-        name: String(data.get('name') ?? ''),
-        email: String(data.get('email') ?? ''),
-        phone: String(data.get('phone') ?? ''),
-        reason: String(data.get('reason') ?? ''),
-        message: String(data.get('message') ?? ''),
+        ...lead,
         source: 'contact',
-        consent: data.get('consent') === 'on',
+        consent,
       });
+      requestSaved = true;
+      await submitContactEmail(lead);
       form.reset();
       setFeedback('Recibimos tu mensaje. El equipo de MAB te contactará pronto.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo enviar tu mensaje.');
+      if (requestSaved) {
+        form.reset();
+        setError('Tu consulta quedó registrada, pero no se pudo enviar el aviso por correo. El equipo puede verla en su bandeja administrativa; no es necesario enviarla de nuevo.');
+      } else {
+        setError(cause instanceof Error ? cause.message : 'No se pudo enviar tu mensaje.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -156,7 +173,7 @@ function ContactRequestForm() {
       <div className="form-row"><label>Nombre completo<input autoComplete="name" name="name" required /></label><label>Correo electrónico<input autoComplete="email" name="email" required type="email" /></label></div>
       <div className="form-row"><label>Teléfono<input autoComplete="tel" name="phone" required type="tel" /></label><label>Motivo de contacto<select name="reason" required defaultValue=""><option disabled value="">Selecciona un motivo</option><option>Comprar una propiedad</option><option>Vender una propiedad</option><option>Alquilar una propiedad</option><option>Administración de propiedades</option><option>Inversiones inmobiliarias</option><option>Diseño y mantenimiento</option><option>Solicitar asesoría</option><option>Otros</option></select></label></div>
       <label>Mensaje<textarea name="message" placeholder="¿Cómo podemos ayudarte?" required rows={4} /></label>
-      <label className="consent"><input name="consent" required type="checkbox" /><span>Autorizo guardar mis datos para responder a esta solicitud. Solo administración tendrá acceso. <Link to="/privacidad">Política de privacidad</Link>.</span></label>
+      <label className="consent"><input name="consent" required type="checkbox" /><span>Autorizo guardar mis datos y compartirlos con FormSubmit para enviar esta consulta por correo. <Link to="/privacidad">Política de privacidad</Link>.</span></label>
       <button className="button button-primary" disabled={submitting} type="submit">{submitting ? 'Enviando…' : 'Enviar mensaje'}</button>
       <small className="form-privacy">Tus datos se utilizarán únicamente para responder y dar seguimiento a tu consulta.</small>
       {feedback && <p className="form-feedback" role="status">{feedback}</p>}
@@ -206,8 +223,8 @@ const legalContent = {
       ['Quién responde', 'MAB REAL ESTATE RD atiende las consultas relacionadas con este sitio. Para cualquier pregunta sobre privacidad, escribe a Contacto@mabrealestaterd.com.'],
       ['Qué información puedes compartir', 'Si nos contactas, puedes compartir tu nombre, correo, teléfono, el servicio o inmueble que te interesa y el mensaje que decidas enviar. Evita incluir información sensible que no sea necesaria para atender tu consulta.'],
       ['Cómo usamos tus datos', 'Usamos la información para responderte, orientarte sobre servicios inmobiliarios y dar seguimiento a la conversación que tú inicies. No utilizamos tus datos para enviarte promociones sin que lo solicites.'],
-      ['Mensajes y formularios', 'Al enviar un formulario de contacto o de consulta de una propiedad, los datos que proporciones se guardan en la base de datos de MAB para poder responder y dar seguimiento a tu solicitud. El registro incluye el motivo o la propiedad consultada y la fecha de autorización. No utilizamos estos datos para enviarte promociones.'],
-      ['Con quién se comparte', 'No vendemos tus datos. Los registros de formularios solo son accesibles al personal administrador autorizado de MAB. Si aceptas la analítica, Google recibe datos técnicos y de uso mediante Google Tag Manager y Google Analytics para medir el uso del sitio; si la rechazas, el contenedor no se carga. Si decides continuar por WhatsApp, Instagram o correo, el proveedor de ese servicio procesa la información bajo sus propios términos y políticas. El alojamiento y los proveedores técnicos pueden tratar datos básicos de conexión para servir y proteger el sitio.'],
+      ['Mensajes y formularios', 'Al enviar un formulario de contacto o de consulta de una propiedad, los datos que proporciones se guardan en la base de datos de MAB para poder responder y dar seguimiento a tu solicitud. En el formulario general de Contacto, también se envían a través de FormSubmit al correo de MAB para notificar al equipo. El registro incluye el motivo o la propiedad consultada y la fecha de autorización. No utilizamos estos datos para enviarte promociones.'],
+      ['Con quién se comparte', 'No vendemos tus datos. Los registros de formularios son accesibles al personal administrador autorizado de MAB. FormSubmit procesa los datos del formulario general de Contacto para entregarlos por correo; el proveedor aplica sus propios términos y políticas. Si aceptas la analítica, Google recibe datos técnicos y de uso mediante Google Tag Manager y Google Analytics para medir el uso del sitio; si la rechazas, el contenedor no se carga. Si decides continuar por WhatsApp, Instagram o correo, el proveedor de ese servicio procesa la información bajo sus propios términos y políticas. El alojamiento y los proveedores técnicos pueden tratar datos básicos de conexión para servir y proteger el sitio.'],
       ['Conservación y seguridad', 'MAB conserva los registros solo durante el tiempo necesario para responder y atender la relación que hayas solicitado, o por el periodo que exija una obligación aplicable. El acceso a los registros está restringido al personal administrador autorizado.'],
       ['Tus opciones', 'Puedes pedir acceso, corrección o eliminación de la información que hayas compartido con MAB escribiendo a Contacto@mabrealestaterd.com. La atención de estas solicitudes se realizará conforme a la normativa aplicable y a las obligaciones que correspondan.'],
       ['Enlaces externos y cambios', 'Los enlaces a servicios externos se rigen por las políticas de sus respectivos proveedores. Si actualizamos esta política, publicaremos aquí la versión vigente.'],
