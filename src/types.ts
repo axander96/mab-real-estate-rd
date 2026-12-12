@@ -47,6 +47,11 @@ export interface Property {
   advisorEmail?: string;
 }
 
+export interface PropertyLocationOption {
+  province: string;
+  location: string;
+}
+
 export interface AdminProperty extends Property {
   status: 'draft' | 'published';
   ownerEmail?: string;

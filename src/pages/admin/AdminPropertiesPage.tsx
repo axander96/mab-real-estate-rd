@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { useAdminSession } from '../AdminPage';
-import { propertyTypes, type AdminAdvisor, type AdminProperty, type Currency, type Operation } from '../../types';
+import { propertyTypes, type AdminAdvisor, type AdminProperty, type Currency, type Operation, type PropertyLocationOption } from '../../types';
 import { AdminImagePicker } from './AdminImagePicker';
 import { PropertyDescriptionEditor } from './PropertyDescriptionEditor';
 import { siteImageOptions, uniqueImageOptions } from './adminImageOptions';
@@ -10,6 +10,10 @@ import { formatPropertyLocation } from '../../data';
 import { useCatalog } from '../../CatalogContext';
 
 const priceFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
+function normalizeLocationValue(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase();
+}
 
 const blankProperty: AdminProperty = {
   id: '',
@@ -39,8 +43,9 @@ async function responseError(response: Response) {
 
 export function AdminPropertiesPage() {
   const session = useAdminSession();
-  const { properties: catalogProperties, siteContent, loading: catalogLoading, error: catalogError } = useCatalog();
+  const { siteContent } = useCatalog();
   const [properties, setProperties] = useState<AdminProperty[]>([]);
+  const [sharedLocations, setSharedLocations] = useState<PropertyLocationOption[]>([]);
   const [advisors, setAdvisors] = useState<AdminAdvisor[]>([]);
   const [form, setForm] = useState<AdminProperty>(blankProperty);
   const [galleryText, setGalleryText] = useState('');
@@ -51,6 +56,7 @@ export function AdminPropertiesPage() {
   const [uploadingImages, setUploadingImages] = useState(0);
   const [error, setError] = useState('');
   const [advisorError, setAdvisorError] = useState('');
+  const [locationError, setLocationError] = useState('');
   const [notice, setNotice] = useState('');
 
   const loadProperties = useCallback(async () => {
@@ -68,6 +74,17 @@ export function AdminPropertiesPage() {
     }
   }, []);
 
+  const loadSharedLocations = useCallback(async () => {
+    try {
+      const response = await fetch('/api/admin/property-locations');
+      if (!response.ok) throw new Error(await responseError(response));
+      setSharedLocations(await response.json() as PropertyLocationOption[]);
+      setLocationError('');
+    } catch (cause) {
+      setLocationError(cause instanceof Error ? cause.message : 'No se pudieron cargar los municipios existentes.');
+    }
+  }, []);
+
   const loadAdvisors = useCallback(async () => {
     if (session.role !== 'admin') return;
     try {
@@ -82,8 +99,9 @@ export function AdminPropertiesPage() {
 
   useEffect(() => {
     void loadProperties();
+    void loadSharedLocations();
     void loadAdvisors();
-  }, [loadAdvisors, loadProperties]);
+  }, [loadAdvisors, loadProperties, loadSharedLocations]);
 
   const imageOptions = useMemo(() => uniqueImageOptions([
     ...siteImageOptions,
@@ -96,16 +114,20 @@ export function AdminPropertiesPage() {
 
   const locationOptions = useMemo(() => {
     const locations = new Map<string, string>();
-    const knownProperties = catalogLoading || catalogError ? properties : [...properties, ...catalogProperties];
-    knownProperties.forEach((property) => {
-      if (property.province.toLocaleLowerCase() !== form.province.toLocaleLowerCase()) return;
-      const location = property.location.trim();
+    const provinceKey = normalizeLocationValue(form.province);
+    const knownLocations = [
+      ...properties.map(({ province, location }) => ({ province, location })),
+      ...sharedLocations,
+    ];
+    knownLocations.forEach((propertyLocation) => {
+      if (normalizeLocationValue(propertyLocation.province) !== provinceKey) return;
+      const location = propertyLocation.location.trim();
       if (!location) return;
-      const key = location.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+      const key = normalizeLocationValue(location);
       if (!locations.has(key)) locations.set(key, location);
     });
     return [...locations.values()].sort((a, b) => a.localeCompare(b, 'es'));
-  }, [catalogError, catalogLoading, catalogProperties, form.province, properties]);
+  }, [form.province, properties, sharedLocations]);
 
   const propertyTypeOptions = useMemo(() => {
     const options = new Set<string>(propertyTypes);
@@ -320,6 +342,7 @@ export function AdminPropertiesPage() {
                 <datalist id="property-location-suggestions">
                   {locationOptions.map((location) => <option key={location} value={location} />)}
                 </datalist>
+                {locationError && <small className="admin-field-help" role="alert">{locationError}</small>}
               </label>
               <label className="admin-field">Tipo *
                 <select onChange={(event) => setField('type', event.target.value)} required value={form.type}>
