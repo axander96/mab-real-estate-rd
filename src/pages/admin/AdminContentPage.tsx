@@ -199,12 +199,12 @@ export function AdminContentPage() {
             </div>
           </section>
           <section className="admin-panel">
-            <div className="admin-panel-heading"><div><h2>Explora por tipo</h2><p>Estas tarjetas filtran las propiedades por tipo.</p></div></div>
+            <div className="admin-panel-heading"><div><h2>Explora por tipo</h2><p>El título aparece en la tarjeta; el tipo solo se usa para filtrar propiedades.</p></div></div>
             <div className="admin-editable-list">
               {content.categories.map((category, index) => (
                 <div className="admin-editable-row admin-category-row" key={`category-${index}`}>
-                  <label className="admin-field">Nombre visible<input maxLength={80} onChange={(event) => updateCategory(index, 'label', event.target.value)} required value={category.label} /></label>
-                  <label className="admin-field">Tipo de propiedad<input maxLength={80} onChange={(event) => updateCategory(index, 'type', event.target.value)} required value={category.type} /></label>
+                  <label className="admin-field">Título visible en la tarjeta<input maxLength={80} onChange={(event) => updateCategory(index, 'label', event.target.value)} required value={category.label} /></label>
+                  <label className="admin-field">Tipo usado para filtrar<input maxLength={80} onChange={(event) => updateCategory(index, 'type', event.target.value)} required value={category.type} /></label>
                   <AdminImagePicker
                     images={imageOptions}
                     label={`Imagen de ${category.label || `categoría ${index + 1}`} *`}
