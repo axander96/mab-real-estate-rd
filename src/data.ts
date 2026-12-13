@@ -123,7 +123,7 @@ const previewProperties: Property[] = [
     location: 'Bávaro, Punta Cana',
     province: 'La Altagracia',
     type: 'Villa',
-    operation: 'Vacacional',
+    operation: 'Alquiler',
     price: 285,
     currency: 'USD',
     period: 'noche',

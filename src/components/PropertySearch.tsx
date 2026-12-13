@@ -101,15 +101,25 @@ export function PropertySearch({ compact = false, initial, onSearch, properties,
         </div>
       )}
       <div className="search-fields">
-        <label>
+        <div className="search-operation-field">
           <span>Operación</span>
-          <select value={filters.operation} onChange={(event) => update('operation', event.target.value)}>
-            <option value="">Cualquier operación</option>
-            <option value="Venta">Venta</option>
-            <option value="Alquiler">Alquiler</option>
-            <option value="Vacacional">Vacacional</option>
-          </select>
-        </label>
+          <div aria-label="Filtrar por operación" className="operation-toggle" role="group">
+            <button
+              aria-pressed={filters.operation === 'Venta'}
+              onClick={() => update('operation', filters.operation === 'Venta' ? '' : 'Venta')}
+              type="button"
+            >
+              Comprar
+            </button>
+            <button
+              aria-pressed={filters.operation === 'Alquiler'}
+              onClick={() => update('operation', filters.operation === 'Alquiler' ? '' : 'Alquiler')}
+              type="button"
+            >
+              Alquilar
+            </button>
+          </div>
+        </div>
         <label>
           <span>Tipo de inmueble</span>
           <select value={filters.type} onChange={(event) => update('type', event.target.value)}>

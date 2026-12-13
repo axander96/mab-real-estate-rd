@@ -111,7 +111,7 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
     || !title
     || !reference
-    || !['Venta', 'Alquiler', 'Vacacional'].includes(String(operation))
+    || !['Venta', 'Alquiler'].includes(String(operation))
     || !['DOP', 'USD'].includes(String(currency))
     || (period !== undefined && period !== '' && !['mes', 'noche'].includes(String(period)))
     || !['draft', 'published'].includes(String(status))

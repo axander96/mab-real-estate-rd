@@ -186,7 +186,7 @@ export function PropertyPage() {
           <div className="breadcrumbs"><Link to="/">Inicio</Link><span>/</span><Link to="/propiedades">Propiedades</Link><span>/</span><strong>{property.title}</strong></div>
           <div className="detail-heading">
             <div>
-              <span className="eyebrow">{property.type} <i /> {property.operation === 'Vacacional' ? 'Alquiler vacacional' : property.operation}</span>
+              <span className="eyebrow">{property.type} <i /> {property.operation}</span>
               <h1>{property.title}</h1>
               <p className="detail-location"><MapPin size={16} /> {formatPropertyLocation(property)}</p>
             </div>

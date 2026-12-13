@@ -16,7 +16,7 @@ export function PropertyCard({ property, advisor }: { property: Property; adviso
           src={property.image}
         />
         {property.sold && <span className="property-sold-badge">Vendida</span>}
-        <span className="property-operation">{property.operation === 'Vacacional' ? 'Alquiler vacacional' : property.operation}</span>
+        <span className="property-operation">{property.operation}</span>
       </Link>
       <div className="property-card-body">
         <div className="property-card-heading">

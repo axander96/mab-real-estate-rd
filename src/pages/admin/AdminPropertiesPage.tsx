@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { CheckCircle2, Pencil, Plus, RotateCcw, Save, Trash2, X } from 'lucide-react';
 import { useAdminSession } from '../AdminPage';
-import { propertyTypes, type AdminAdvisor, type AdminProperty, type Currency, type Operation, type PropertyLocationOption } from '../../types';
+import { propertyTypes, type AdminAdvisor, type AdminProperty, type Currency, type PropertyLocationOption } from '../../types';
 import { AnchoredDropdown, type AnchoredDropdownOption } from '../../components/AnchoredDropdown';
 import { AdminImagePicker } from './AdminImagePicker';
 import { PropertyDescriptionEditor } from './PropertyDescriptionEditor';
@@ -397,11 +397,13 @@ export function AdminPropertiesPage() {
                   {propertyTypeOptions.map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
               </label>
-              <label className="admin-field">Operación *
-                <select onChange={(event) => setField('operation', event.target.value as Operation)} value={form.operation}>
-                  <option value="Venta">Venta</option><option value="Alquiler">Alquiler</option><option value="Vacacional">Vacacional</option>
-                </select>
-              </label>
+              <div className="admin-field">
+                <span>Operación *</span>
+                <div aria-label="Operación" className="operation-toggle" role="group">
+                  <button aria-pressed={form.operation === 'Venta'} onClick={() => setField('operation', 'Venta')} type="button">Comprar</button>
+                  <button aria-pressed={form.operation === 'Alquiler'} onClick={() => setField('operation', 'Alquiler')} type="button">Alquilar</button>
+                </div>
+              </div>
               <label className="admin-field">Precio *<input inputMode="numeric" min="0" onChange={(event) => {
                 const digits = event.target.value.replace(/\D/g, '');
                 setField('price', digits ? Number(digits) : 0);

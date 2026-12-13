@@ -27,7 +27,7 @@ export function PropertiesPage() {
   const advisorSlug = params.get('advisor') ?? '';
   const advisor = advisors.find((item) => item.slug === advisorSlug);
   const filters = useMemo<SearchFilters>(() => ({
-    operation: params.get('operation') ?? '',
+    operation: params.get('operation') === 'Vacacional' ? 'Alquiler' : params.get('operation') ?? '',
     type: params.get('type') ?? '',
     province: params.get('province') ?? '',
     location: params.get('location') ?? '',
@@ -64,7 +64,7 @@ export function PropertiesPage() {
           <div className="breadcrumbs"><a href="/">Inicio</a><span>/</span><strong>Propiedades</strong></div>
           <span className="eyebrow eyebrow-gold">Catálogo</span>
           <h1>Encuentra un espacio<br /><em>para tu siguiente capítulo</em></h1>
-          <p>Explora opciones de compra, alquiler y estadías vacacionales en República Dominicana.</p>
+          <p>Explora opciones de compra y alquiler, incluidas estadías vacacionales, en República Dominicana.</p>
         </div>
       </section>
       <section className="section catalog-section">
