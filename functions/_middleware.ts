@@ -91,20 +91,8 @@ async function pageMetadataFor(pathname: string, env: Env) {
       description: 'Conoce los detalles de esta propiedad publicada por MAB REAL ESTATE RD en República Dominicana.',
     };
     try {
-      const property = await env.DB.prepare(
-        `SELECT title,
-          json_extract(data_json, '$.type') AS type,
-          json_extract(data_json, '$.location') AS location,
-          json_extract(data_json, '$.province') AS province,
-          json_extract(data_json, '$.description') AS description
-        FROM properties WHERE status = 'published' AND slug = ?`,
-      ).bind(propertySlug).first<{
-        title: string;
-        type: string;
-        location: string;
-        province: string;
-        description: string;
-      }>();
+      const property = (await readPropertyRows(env.DB, 'published'))
+        .find((item) => item.slug === propertySlug);
       if (!property) return fallback;
       return {
         title: `${property.title} | MAB REAL ESTATE RD`,
