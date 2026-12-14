@@ -92,7 +92,12 @@ async function pageMetadataFor(pathname: string, env: Env) {
     };
     try {
       const property = await env.DB.prepare(
-        "SELECT title, type, location, province, description FROM properties WHERE status = 'published' AND slug = ?",
+        `SELECT title,
+          json_extract(data_json, '$.type') AS type,
+          json_extract(data_json, '$.location') AS location,
+          json_extract(data_json, '$.province') AS province,
+          json_extract(data_json, '$.description') AS description
+        FROM properties WHERE status = 'published' AND slug = ?`,
       ).bind(propertySlug).first<{
         title: string;
         type: string;
