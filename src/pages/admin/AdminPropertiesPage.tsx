@@ -432,11 +432,13 @@ export function AdminPropertiesPage() {
                 <PropertyDescriptionEditor value={form.description} onChange={(description) => setField('description', description)} />
               </div>
               <label className="admin-field admin-field-wide">Amenidades (una por línea)<textarea onChange={(event) => setAmenitiesText(event.target.value)} rows={3} value={amenitiesText} /></label>
-              {session.role === 'admin' && <>
+              {session.role === 'admin' && (form.ownerEmail ? (
+                <p className="admin-field-help admin-field-wide">El nombre, WhatsApp y correo del asesor se completan automáticamente con el perfil seleccionado.</p>
+              ) : <>
                 <label className="admin-field admin-field-wide">Asesor responsable<input maxLength={120} onChange={(event) => setField('advisorName', event.target.value)} value={form.advisorName ?? ''} /></label>
                 <label className="admin-field">WhatsApp del asesor<input inputMode="tel" maxLength={30} onChange={(event) => setField('advisorWhatsapp', event.target.value)} placeholder="Ej. 18095551234" value={form.advisorWhatsapp ?? ''} /></label>
                 <label className="admin-field">Correo del asesor<input maxLength={254} onChange={(event) => setField('advisorEmail', event.target.value)} type="email" value={form.advisorEmail ?? ''} /></label>
-              </>}
+              </>)}
 
               <div className="admin-field admin-field-wide">
                 <AdminImagePicker

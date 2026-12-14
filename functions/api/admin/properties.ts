@@ -40,10 +40,16 @@ export const onRequestPost: PagesFunction<Env, string, AdminContextData> = async
       }
       if (typeof body.ownerEmail === 'string' && body.ownerEmail.trim()) {
         const member = await env.DB.prepare(
-          'SELECT email FROM team_members WHERE email = ? COLLATE NOCASE AND role = ? AND active = 1',
-        ).bind(body.ownerEmail.trim().toLowerCase(), 'advisor').first<{ email: string }>();
+          'SELECT name, email, whatsapp FROM team_members WHERE email = ? COLLATE NOCASE AND role = ? AND active = 1',
+        ).bind(body.ownerEmail.trim().toLowerCase(), 'advisor').first<{ name: string; email: string; whatsapp: string }>();
         if (!member) return errorResponse('Selecciona un asesor activo para asignar la propiedad.', 400);
         ownerEmail = member.email;
+        propertyBody = {
+          ...body,
+          advisorName: member.name,
+          advisorEmail: member.email,
+          advisorWhatsapp: member.whatsapp,
+        };
       }
     }
   } catch (error) {
