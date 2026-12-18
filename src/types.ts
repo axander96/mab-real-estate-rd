@@ -33,9 +33,9 @@ export interface Property {
   currency: Currency;
   period?: 'mes' | 'noche';
   area: number | string;
-  bedrooms?: number;
-  bathrooms?: number;
-  parking?: number;
+  bedrooms?: number | string;
+  bathrooms?: number | string;
+  parking?: number | string;
   image: string;
   gallery: string[];
   description: string;

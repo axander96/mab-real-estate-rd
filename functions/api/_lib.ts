@@ -93,12 +93,15 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
       && areaText.length <= 60
       && /^\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)*$/.test(areaText)
       && areaText.split('/').every((part) => Number(part.trim()) > 0);
-  const optionalNumber = (field: unknown) => {
+  const optionalQuantity = (field: unknown) => {
     if (field === '' || field === null || field === undefined) return undefined;
-    return typeof field === 'number' && Number.isInteger(field) && field >= 0 ? field : undefined;
+    if (typeof field === 'number') return Number.isFinite(field) && field >= 0 ? field : undefined;
+    if (typeof field !== 'string') return undefined;
+    const quantity = field.trim();
+    return quantity.length <= 20 && /^\d+(?:\.\d+|\/\d+)?$/.test(quantity) ? quantity : undefined;
   };
-  const optionalNumberIsValid = (field: unknown) => (
-    field === '' || field === null || field === undefined || optionalNumber(field) !== undefined
+  const optionalQuantityIsValid = (field: unknown) => (
+    field === '' || field === null || field === undefined || optionalQuantity(field) !== undefined
   );
   const optionalString = (field: unknown) => typeof field === 'string' ? field.trim().slice(0, 1000) : '';
   const advisorName = typeof value.advisorName === 'string' ? value.advisorName.trim() : '';
@@ -129,9 +132,9 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     || optionalString(value.type).length > 80
     || !optionalString(value.description)
     || optionalString(value.description).length > 5000
-    || !optionalNumberIsValid(value.bedrooms)
-    || !optionalNumberIsValid(value.bathrooms)
-    || !optionalNumberIsValid(value.parking)
+    || !optionalQuantityIsValid(value.bedrooms)
+    || !optionalQuantityIsValid(value.bathrooms)
+    || !optionalQuantityIsValid(value.parking)
     || typeof value.featured !== 'boolean'
     || (value.sold !== undefined && typeof value.sold !== 'boolean')
     || (value.advisorName !== undefined && value.advisorName !== null && typeof value.advisorName !== 'string')
@@ -164,9 +167,9 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     currency: currency as Currency,
     ...(period === 'mes' || period === 'noche' ? { period } : {}),
     area: typeof area === 'string' ? areaText : area as number,
-    ...(optionalNumber(value.bedrooms) !== undefined && { bedrooms: optionalNumber(value.bedrooms) }),
-    ...(optionalNumber(value.bathrooms) !== undefined && { bathrooms: optionalNumber(value.bathrooms) }),
-    ...(optionalNumber(value.parking) !== undefined && { parking: optionalNumber(value.parking) }),
+    ...(optionalQuantity(value.bedrooms) !== undefined && { bedrooms: optionalQuantity(value.bedrooms) }),
+    ...(optionalQuantity(value.bathrooms) !== undefined && { bathrooms: optionalQuantity(value.bathrooms) }),
+    ...(optionalQuantity(value.parking) !== undefined && { parking: optionalQuantity(value.parking) }),
     image,
     gallery: gallery.filter((item): item is string => isImageUrl(item)),
     description: optionalString(value.description).slice(0, 5000),

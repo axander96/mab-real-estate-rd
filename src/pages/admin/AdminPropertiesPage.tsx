@@ -419,9 +419,9 @@ export function AdminPropertiesPage() {
                 </select>
               </label>
               <label className="admin-field">Área (m²) *<input autoComplete="off" maxLength={60} onChange={(event) => setField('area', event.target.value)} placeholder="Ej. 120.5 / 85" required type="text" value={form.area} /></label>
-              <label className="admin-field">Habitaciones<input min="0" onChange={(event) => setField('bedrooms', event.target.value === '' ? undefined : Number(event.target.value))} type="number" value={form.bedrooms ?? ''} /></label>
-              <label className="admin-field">Baños<input min="0" onChange={(event) => setField('bathrooms', event.target.value === '' ? undefined : Number(event.target.value))} type="number" value={form.bathrooms ?? ''} /></label>
-              <label className="admin-field">Parqueos<input min="0" onChange={(event) => setField('parking', event.target.value === '' ? undefined : Number(event.target.value))} type="number" value={form.parking ?? ''} /></label>
+              <label className="admin-field">Habitaciones<input maxLength={20} onChange={(event) => setField('bedrooms', event.target.value || undefined)} placeholder="Ej. 3, 3.5 o 3/2" type="text" value={form.bedrooms ?? ''} /></label>
+              <label className="admin-field">Baños<input maxLength={20} onChange={(event) => setField('bathrooms', event.target.value || undefined)} placeholder="Ej. 2, 2.5 o 3/2" type="text" value={form.bathrooms ?? ''} /></label>
+              <label className="admin-field">Parqueos<input maxLength={20} onChange={(event) => setField('parking', event.target.value || undefined)} placeholder="Ej. 2 o 3/2" type="text" value={form.parking ?? ''} /></label>
               <label className="admin-field">Estado *
                 <select onChange={(event) => setField('status', event.target.value as AdminProperty['status'])} value={form.status}>
                   <option value="draft">Borrador</option><option value="published">Publicada</option>
