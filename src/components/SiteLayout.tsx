@@ -101,6 +101,10 @@ export function SiteLayout() {
   const contact = { ...company, ...siteContent.company };
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  useEffect(() => {
     try {
       const savedPreference = window.localStorage.getItem(cookiePreferenceKey);
       if (savedPreference === 'accepted' || savedPreference === 'rejected') {
