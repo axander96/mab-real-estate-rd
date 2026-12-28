@@ -10,17 +10,19 @@ function parseAdvisorUpdate(value: unknown) {
   const whatsapp = typeof value.whatsapp === 'string' ? value.whatsapp.replace(/\D/g, '') : '';
   const image = typeof value.image === 'string' ? value.image.trim() : '';
   const active = value.active;
+  const canEditPhoto = value.canEditPhoto;
   if (
     !name || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254
     || specialty.length > 160 || bio.length > 1200 || experience.length > 80
     || (whatsapp && (whatsapp.length < 8 || whatsapp.length > 15))
     || (image && image.length > 2048)
     || (active !== true && active !== false)
+    || (canEditPhoto !== true && canEditPhoto !== false)
   ) return null;
   if (image && !image.startsWith('/api/media/') && !/^https:\/\//i.test(image)) return null;
   const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!slug) return null;
-  return { name, email, specialty, bio, experience, whatsapp, image, active, slug };
+  return { name, email, specialty, bio, experience, whatsapp, image, active, canEditPhoto, slug };
 }
 
 export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async ({ request, env, params, data }) => {
@@ -50,8 +52,8 @@ export const onRequestPatch: PagesFunction<Env, 'id', AdminContextData> = async 
   try {
     const statements = [
       env.DB.prepare(
-        'UPDATE team_members SET email = ?, name = ?, active = ?, slug = ?, specialty = ?, bio = ?, experience = ?, whatsapp = ?, image = ?, updated_at = ? WHERE id = ? AND role = ?',
-      ).bind(advisor.email, advisor.name, advisor.active ? 1 : 0, advisor.slug, advisor.specialty, advisor.bio, advisor.experience, advisor.whatsapp, advisor.image, now, id, 'advisor'),
+        'UPDATE team_members SET email = ?, name = ?, active = ?, slug = ?, specialty = ?, bio = ?, experience = ?, whatsapp = ?, image = ?, can_edit_photo = ?, updated_at = ? WHERE id = ? AND role = ?',
+      ).bind(advisor.email, advisor.name, advisor.active ? 1 : 0, advisor.slug, advisor.specialty, advisor.bio, advisor.experience, advisor.whatsapp, advisor.image, advisor.canEditPhoto ? 1 : 0, now, id, 'advisor'),
     ];
     if (existing.email.toLowerCase() !== advisor.email) {
       statements.push(

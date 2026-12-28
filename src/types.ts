@@ -76,6 +76,7 @@ export interface Advisor {
 
 export interface AdminAdvisor extends Advisor {
   active: boolean;
+  canEditPhoto: boolean;
 }
 
 export interface AdminSession {
@@ -83,6 +84,7 @@ export interface AdminSession {
   name: string;
   role: 'admin' | 'advisor';
   image?: string;
+  canEditPhoto: boolean;
 }
 
 export interface LeadSubmission {

@@ -8,6 +8,7 @@ import { AdminBankLinksPage } from './pages/admin/AdminBankLinksPage';
 import { AdminContentPage } from './pages/admin/AdminContentPage';
 import { AdminLeadsPage } from './pages/admin/AdminLeadsPage';
 import { AdminPropertiesPage } from './pages/admin/AdminPropertiesPage';
+import { AdminAdvisorPhotoPage } from './pages/admin/AdminAdvisorPhotoPage';
 import { AdvisorPage } from './pages/AdvisorPage';
 import { HomePage } from './pages/HomePage';
 import { PropertiesPage } from './pages/PropertiesPage';
@@ -20,6 +21,7 @@ export default function App() {
       <Route path="admin" element={<AdminPage />}>
         <Route index element={<AdminDashboard />} />
         <Route path="properties" element={<AdminPropertiesPage />} />
+        <Route path="profile" element={<AdminAdvisorPhotoPage />} />
         <Route path="contacts" element={<AdminLeadsPage />} />
         <Route element={<RequireAdmin />}>
           <Route path="advisors" element={<AdminAdvisorsPage />} />

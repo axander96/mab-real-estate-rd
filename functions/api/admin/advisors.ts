@@ -10,17 +10,19 @@ function parseAdvisor(value: unknown) {
   const whatsapp = typeof value.whatsapp === 'string' ? value.whatsapp.replace(/\D/g, '') : '';
   const image = typeof value.image === 'string' ? value.image.trim() : '';
   const active = value.active === undefined ? true : value.active;
+  const canEditPhoto = value.canEditPhoto === undefined ? false : value.canEditPhoto;
   if (
     !name || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254
     || specialty.length > 160 || bio.length > 1200 || experience.length > 80
     || (whatsapp && (whatsapp.length < 8 || whatsapp.length > 15))
     || (image && image.length > 2048)
     || (active !== true && active !== false)
+    || (canEditPhoto !== true && canEditPhoto !== false)
   ) return null;
   if (image && !image.startsWith('/api/media/') && !/^https:\/\//i.test(image)) return null;
   const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!slug) return null;
-  return { name, email, specialty, bio, experience, whatsapp, image, active, slug };
+  return { name, email, specialty, bio, experience, whatsapp, image, active, canEditPhoto, slug };
 }
 
 export const onRequestGet: PagesFunction<Env, string, AdminContextData> = async ({ env, data }) => {
@@ -48,7 +50,7 @@ export const onRequestPost: PagesFunction<Env, string, AdminContextData> = async
   const now = new Date().toISOString();
   try {
     await env.DB.prepare(
-      'INSERT INTO team_members (id, email, name, role, active, slug, specialty, bio, languages_json, experience, whatsapp, image, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO team_members (id, email, name, role, active, slug, specialty, bio, languages_json, experience, whatsapp, image, can_edit_photo, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     ).bind(
       id,
       advisor.email,
@@ -62,6 +64,7 @@ export const onRequestPost: PagesFunction<Env, string, AdminContextData> = async
       advisor.experience,
       advisor.whatsapp,
       advisor.image,
+      advisor.canEditPhoto ? 1 : 0,
       now,
       now,
     ).run();

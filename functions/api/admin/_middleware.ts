@@ -39,14 +39,15 @@ export const onRequest: PagesFunction<Env, string, AdminContextData> = async (co
 
   try {
     const member = await env.DB.prepare(
-      'SELECT email, name, role, image FROM team_members WHERE email = ? COLLATE NOCASE AND active = 1',
-    ).bind(email).first<{ email: string; name: string; role: 'admin' | 'advisor'; image: string }>();
+      'SELECT email, name, role, image, can_edit_photo FROM team_members WHERE email = ? COLLATE NOCASE AND active = 1',
+    ).bind(email).first<{ email: string; name: string; role: 'admin' | 'advisor'; image: string; can_edit_photo: number }>();
     if (!member) return errorResponse('Tu correo no tiene acceso activo al panel.', 403);
     context.data.identity = {
       email: member.email.toLowerCase(),
       name: member.name,
       role: member.role,
       ...(member.image ? { image: member.image } : {}),
+      canEditPhoto: member.role === 'advisor' && member.can_edit_photo === 1,
     };
   } catch (error) {
     console.error('Unable to resolve the authenticated team member', error);
