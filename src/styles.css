@@ -186,7 +186,7 @@ h1, h2, h3, p { margin-top: 0; }
 .advisor-specialty { margin: 0 0 12px; color: #60717a; font-size: 11px; }
 .advisor-details { display: flex; flex-wrap: wrap; gap: 8px; }
 .advisor-details span { padding: 7px 12px; border: 1px solid #dfe6e2; border-radius: 999px; color: #465761; background: #fff; font-size: 10px; }
-.advisor-bio { max-width: 670px; margin: 15px 0 18px; color: #5f6e76; font-size: 12px; line-height: 1.8; }
+.advisor-bio { max-width: 670px; margin: 15px 0 18px; color: #5f6e76; font-size: 12px; line-height: 1.8; white-space: pre-line; }
 .advisor-contact-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .advisor-inventory .section-heading > p { max-width: 300px; margin: 0 0 5px; color: #6b7981; font-size: 11px; line-height: 1.8; }
 .advisor-inventory-action { display: flex; justify-content: center; margin-top: 30px; }
