@@ -11,6 +11,7 @@ interface AnchoredDropdownProps {
   ariaLabel: string;
   allowCustom?: boolean;
   disabled?: boolean;
+  isCustomValueAllowed?: (value: string) => boolean;
   maxLength?: number;
   onChange: (value: string) => void;
   options: readonly AnchoredDropdownOption[];
@@ -34,6 +35,7 @@ export function AnchoredDropdown({
   ariaLabel,
   allowCustom = false,
   disabled = false,
+  isCustomValueAllowed = () => true,
   maxLength,
   onChange,
   options,
@@ -62,7 +64,7 @@ export function AnchoredDropdown({
     normalize(option.value) === normalize(trimmedQuery)
     || normalize(option.label) === normalize(trimmedQuery)
   ));
-  const canUseCustom = allowCustom && Boolean(trimmedQuery) && !exactOption;
+  const canUseCustom = allowCustom && Boolean(trimmedQuery) && !exactOption && isCustomValueAllowed(trimmedQuery);
 
   const measurePopup = useCallback(() => {
     const bounds = triggerRef.current?.getBoundingClientRect();
@@ -130,7 +132,7 @@ export function AnchoredDropdown({
       document.removeEventListener('pointerdown', closeIfOutside);
       document.removeEventListener('focusin', closeIfOutside);
     };
-  }, [isOpen, query, allowCustom, exactOption, trimmedQuery, onChange, measurePopup]);
+  }, [isOpen, query, allowCustom, exactOption, trimmedQuery, isCustomValueAllowed, onChange, measurePopup]);
 
   const handleTriggerKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape' && isOpen) {

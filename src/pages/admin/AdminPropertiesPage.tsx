@@ -11,9 +11,51 @@ import { formatPropertyLocation } from '../../data';
 import { useCatalog } from '../../CatalogContext';
 
 const priceFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const presetAmenities = [
+  'Acceso controlado',
+  'Ascensor',
+  'Cerca de centros médicos',
+  'Cerca de la playa',
+  'Cerca del aeropuerto',
+  'Cerca de supermercados',
+  'Cerca de universidades',
+  'Cerca de los principales bancos',
+  'Cerradura inteligente',
+  'Gas común',
+  'Gazebo',
+  'Gimnasio',
+  'Gimnasio al aire libre',
+  'Inversor en áreas comunes',
+  'Jacuzzi',
+  'Picuzzi',
+  'Piscina',
+  'Planta eléctrica full',
+  'Planta eléctrica para áreas comunes',
+  'Salón de coworking',
+  'Salón de conferencias',
+  'Salón de eventos',
+  'Seguridad 24/7',
+  'Terraza',
+  'Ubicación céntrica',
+  'Área de BBQ',
+];
 
 function normalizeLocationValue(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase();
+}
+
+function normalizeAmenity(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase();
+}
+
+function uniqueAmenities(values: readonly string[]) {
+  const seen = new Set<string>();
+  return values.map((value) => value.trim()).filter((value) => {
+    const normalized = normalizeAmenity(value);
+    if (!normalized || seen.has(normalized)) return false;
+    seen.add(normalized);
+    return true;
+  });
 }
 
 const blankProperty: AdminProperty = {
@@ -96,7 +138,7 @@ export function AdminPropertiesPage() {
   const [advisors, setAdvisors] = useState<AdminAdvisor[]>([]);
   const [form, setForm] = useState<AdminProperty>(blankProperty);
   const [galleryText, setGalleryText] = useState('');
-  const [amenitiesText, setAmenitiesText] = useState('');
+  const [amenities, setAmenities] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [apiReady, setApiReady] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -199,6 +241,10 @@ export function AdminPropertiesPage() {
     return [...options].sort((a, b) => a.localeCompare(b, 'es'));
   }, [form.type, properties, siteContent.categories]);
 
+  const amenityOptions = useMemo(() => presetAmenities
+    .filter((amenity) => !amenities.some((selected) => normalizeAmenity(selected) === normalizeAmenity(amenity)))
+    .map((amenity) => ({ value: amenity, label: amenity })), [amenities]);
+
   const setField = <K extends keyof AdminProperty>(key: K, value: AdminProperty[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
@@ -218,17 +264,33 @@ export function AdminPropertiesPage() {
     setGalleryText((current) => current.split('\n').filter((item) => item.trim() !== url).join('\n'));
   };
 
+  const addAmenity = (amenity: string) => {
+    const value = amenity.trim();
+    const normalized = normalizeAmenity(value);
+    if (!normalized || amenities.some((selected) => normalizeAmenity(selected) === normalized)) return;
+    if (amenities.length >= 40) {
+      setError('Puedes seleccionar un máximo de 40 amenidades.');
+      return;
+    }
+    setAmenities((current) => [...current, value]);
+    setError('');
+  };
+
+  const removeAmenity = (amenity: string) => {
+    setAmenities((current) => current.filter((selected) => normalizeAmenity(selected) !== normalizeAmenity(amenity)));
+  };
+
   const startNew = () => {
     setForm({ ...blankProperty });
     setGalleryText('');
-    setAmenitiesText('');
+    setAmenities([]);
     setNotice('');
   };
 
   const editProperty = (property: AdminProperty) => {
     setForm({ ...property });
     setGalleryText(property.gallery.join('\n'));
-    setAmenitiesText(property.amenities.join('\n'));
+    setAmenities(uniqueAmenities(property.amenities));
     setNotice('');
   };
 
@@ -249,7 +311,7 @@ export function AdminPropertiesPage() {
       ...form,
       slug: form.slug || form.title.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
       gallery: galleryText.split('\n').map((url) => url.trim()).filter(Boolean),
-      amenities: amenitiesText.split('\n').map((amenity) => amenity.trim()).filter(Boolean),
+      amenities: uniqueAmenities(amenities),
     };
     if (!payload.image.trim()) {
       setError('Sube o selecciona una imagen principal antes de guardar la propiedad.');
@@ -276,7 +338,7 @@ export function AdminPropertiesPage() {
       setNotice(form.id ? 'Cambios guardados.' : 'Propiedad creada.');
       setForm({ ...blankProperty });
       setGalleryText('');
-      setAmenitiesText('');
+      setAmenities([]);
       await loadProperties();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo guardar la propiedad.');
@@ -485,7 +547,28 @@ export function AdminPropertiesPage() {
                 <span>Descripción *</span>
                 <PropertyDescriptionEditor value={form.description} onChange={(description) => setField('description', description)} />
               </div>
-              <label className="admin-field admin-field-wide">Amenidades (una por línea)<textarea onChange={(event) => setAmenitiesText(event.target.value)} rows={3} value={amenitiesText} /></label>
+              <div className="admin-field admin-field-wide">
+                <span>Amenidades (selecciona o escribe una nueva)</span>
+                <AnchoredDropdown
+                  allowCustom
+                  ariaLabel="Buscar o añadir amenidad"
+                  isCustomValueAllowed={(value) => !amenities.some((selected) => normalizeAmenity(selected) === normalizeAmenity(value))}
+                  maxLength={100}
+                  onChange={addAmenity}
+                  options={amenityOptions}
+                  placeholder="Busca o escribe una amenidad"
+                  value=""
+                />
+                <div aria-label="Amenidades seleccionadas" aria-live="polite" className="admin-amenities-list" role="list">
+                  {amenities.length ? amenities.map((amenity) => (
+                    <div className="admin-amenity-row" key={normalizeAmenity(amenity)} role="listitem">
+                      <span>{amenity}</span>
+                      <button aria-label={`Quitar amenidad ${amenity}`} className="admin-icon-button" onClick={() => removeAmenity(amenity)} type="button"><X size={15} /></button>
+                    </div>
+                  )) : <p className="admin-amenities-empty">Las amenidades que agregues aparecerán aquí, una por línea.</p>}
+                </div>
+                <small className="admin-field-help">Puedes seleccionar hasta 40 amenidades. Las repetidas no se agregan.</small>
+              </div>
               {session.role === 'admin' && (form.ownerEmail ? (
                 <p className="admin-field-help admin-field-wide">El nombre, WhatsApp y correo del asesor se completan automáticamente con el perfil seleccionado.</p>
               ) : <>
