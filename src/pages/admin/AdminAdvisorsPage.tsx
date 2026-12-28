@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Image, Mail, Pencil, Plus, Save, ShieldCheck, Trash2, X } from 'lucide-react';
+import { FileText, Image, Mail, Pencil, Plus, Save, ShieldCheck, Trash2, X } from 'lucide-react';
 import type { AdminAdvisor } from '../../types';
 import { AdminImagePicker } from './AdminImagePicker';
 import { uniqueImageOptions } from './adminImageOptions';
 
-type AdvisorForm = Pick<AdminAdvisor, 'name' | 'email' | 'specialty' | 'bio' | 'experience' | 'whatsapp' | 'image' | 'active' | 'canEditPhoto'>;
+type AdvisorForm = Pick<AdminAdvisor, 'name' | 'email' | 'specialty' | 'bio' | 'experience' | 'whatsapp' | 'image' | 'active' | 'canEditPhoto' | 'canEditBio'>;
 const blankAdvisor: AdvisorForm = {
   name: '',
   email: '',
@@ -15,6 +15,7 @@ const blankAdvisor: AdvisorForm = {
   image: '',
   active: true,
   canEditPhoto: false,
+  canEditBio: false,
 };
 
 async function responseError(response: Response) {
@@ -74,6 +75,7 @@ export function AdminAdvisorsPage() {
       image: advisor.image === '/mab-logo.png' ? '' : advisor.image,
       active: advisor.active,
       canEditPhoto: advisor.canEditPhoto,
+      canEditBio: advisor.canEditBio,
     });
     setEditingId(advisor.id);
     setNotice('');
@@ -188,6 +190,11 @@ export function AdminAdvisorsPage() {
               <span className="admin-stat-icon admin-stat-blue"><Image size={18} /></span>
               <span><strong>Permiso: Foto de perfil</strong><small>Puede actualizar su foto desde el panel.</small></span>
               <label className="admin-toggle"><input checked={form.canEditPhoto} onChange={(event) => updateField('canEditPhoto', event.target.checked)} type="checkbox" /><span>{form.canEditPhoto ? 'Permitido' : 'Desactivado'}</span></label>
+            </div>
+            <div className="admin-permission-card">
+              <span className="admin-stat-icon admin-stat-gold"><FileText size={18} /></span>
+              <span><strong>Permiso: Descripción del perfil</strong><small>Puede editar la descripción que aparece en su perfil público.</small></span>
+              <label className="admin-toggle"><input checked={form.canEditBio} onChange={(event) => updateField('canEditBio', event.target.checked)} type="checkbox" /><span>{form.canEditBio ? 'Permitido' : 'Desactivado'}</span></label>
             </div>
             <div className="admin-form-actions">
               <button className="button button-primary" disabled={saving || uploadingImages > 0} type="submit"><Save size={16} /> {saving ? 'Guardando…' : uploadingImages ? 'Subiendo imagen…' : editingId ? 'Guardar cambios' : 'Crear cuenta'}</button>

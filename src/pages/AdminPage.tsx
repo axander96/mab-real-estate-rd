@@ -6,7 +6,10 @@ import type { AdminSession } from '../types';
 const adminReloginUrl = '/cdn-cgi/access/logout?returnTo=https%3A%2F%2Fwww.mabrealestaterd.com%2Fadmin';
 const publicLogoutUrl = '/cdn-cgi/access/logout?returnTo=https%3A%2F%2Fwww.mabrealestaterd.com%2F';
 
-type AdminOutletContext = AdminSession & { updateImage: (image: string) => void };
+type AdminOutletContext = AdminSession & {
+  updateImage: (image: string) => void;
+  updateBio: (bio: string) => void;
+};
 
 async function responseError(response: Response) {
   const body = await response.json().catch(() => null) as { error?: string } | null;
@@ -100,7 +103,7 @@ export function AdminPage() {
       { to: '/admin/contacts', label: 'Contactos', icon: MessageSquareText, end: false },
       { to: '/admin/content', label: 'Contenido del sitio', icon: FileText, end: false },
     ] : [
-      ...(session.canEditPhoto ? [{ to: '/admin/profile', label: 'Mi foto', icon: UserRound, end: false }] : []),
+      ...(session.canEditPhoto || session.canEditBio ? [{ to: '/admin/profile', label: 'Mi perfil', icon: UserRound, end: false }] : []),
       { to: '/admin/contacts', label: 'Consultas', icon: MessageSquareText, end: false },
     ]),
   ];
@@ -145,6 +148,7 @@ export function AdminPage() {
         <main className="admin-content"><Outlet context={{
           ...session,
           updateImage: (image: string) => setSession((current) => current ? { ...current, image: image || undefined } : current),
+          updateBio: (bio: string) => setSession((current) => current ? { ...current, bio } : current),
         }} /></main>
       </div>
     </div>

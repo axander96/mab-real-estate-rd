@@ -378,7 +378,7 @@ export function parseSiteContent(value: unknown): SiteContent | null {
 export async function readAdvisorRows(db: D1Database, activeOnly = false): Promise<AdminAdvisor[]> {
   const where = activeOnly ? "WHERE role = 'advisor' AND active = 1" : "WHERE role = 'advisor'";
   const { results } = await db.prepare(
-    `SELECT id, email, name, slug, specialty, bio, languages_json, experience, whatsapp, image, active, can_edit_photo FROM team_members ${where} ORDER BY name COLLATE NOCASE`,
+    `SELECT id, email, name, slug, specialty, bio, languages_json, experience, whatsapp, image, active, can_edit_photo, can_edit_bio FROM team_members ${where} ORDER BY name COLLATE NOCASE`,
   ).all<{
     id: string;
     email: string;
@@ -392,6 +392,7 @@ export async function readAdvisorRows(db: D1Database, activeOnly = false): Promi
     image: string;
     active: number;
     can_edit_photo: number;
+    can_edit_bio: number;
   }>();
   const advisors = await Promise.all(results.map(async (row) => {
     const { results: properties } = await db.prepare(
@@ -416,6 +417,7 @@ export async function readAdvisorRows(db: D1Database, activeOnly = false): Promi
       recentPropertySlugs: properties.map((property) => property.slug),
       active: row.active === 1,
       canEditPhoto: row.can_edit_photo === 1,
+      canEditBio: row.can_edit_bio === 1,
     };
   }));
   return advisors;
