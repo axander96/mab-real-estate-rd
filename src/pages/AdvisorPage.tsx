@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
-import { company, whatsappUrl } from '../data';
+import { company, gmailComposeUrl, whatsappUrl } from '../data';
 import { useCatalog } from '../CatalogContext';
 import type { Property } from '../types';
 
@@ -51,7 +51,7 @@ export function AdvisorPage() {
               >
                 Contactar por WhatsApp
               </a>
-              <a className="button button-outline" href={`mailto:${advisor.email ?? contact.email}?subject=${encodeURIComponent(`Consulta para ${advisor.name}`)}`}>
+              <a className="button button-outline" href={gmailComposeUrl(advisor.email ?? contact.email, `Consulta para ${advisor.name}`)} rel="noopener noreferrer" target="_blank">
                 Enviar correo
               </a>
             </div>

@@ -6,7 +6,7 @@ import {
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PropertyCard } from '../components/PropertyCard';
 import { FormattedPropertyDescription } from '../components/FormattedPropertyDescription';
-import { company, formatPrice, formatPropertyLocation, whatsappUrl } from '../data';
+import { company, formatPrice, formatPropertyLocation, gmailComposeUrl, whatsappUrl } from '../data';
 import { submitLead } from '../lib/submitLead';
 import { useCatalog } from '../CatalogContext';
 import { mortgageBanks, type Property } from '../types';
@@ -259,7 +259,7 @@ export function PropertyPage() {
                   <a className="property-agent-action property-agent-call" href={`tel:+${advisorWhatsapp.replace(/\D/g, '')}`}>
                     <CallIcon /> Llamar
                   </a>
-                  <a className="property-agent-action property-agent-email" href={`mailto:${advisor?.email ?? property.advisorEmail ?? contact.email}?subject=${encodeURIComponent(`Consulta sobre ${property.title} (${property.reference}) para ${advisorName}`)}`}>
+                  <a className="property-agent-action property-agent-email" href={gmailComposeUrl(advisor?.email ?? property.advisorEmail ?? contact.email, `Consulta sobre ${property.title} (${property.reference}) para ${advisorName}`)} rel="noopener noreferrer" target="_blank">
                     <MailIcon /> Correo
                   </a>
                 </div>

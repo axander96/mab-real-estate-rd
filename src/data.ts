@@ -454,6 +454,15 @@ export function whatsappUrl(message: string, phone = company.whatsapp) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
+export function gmailComposeUrl(email: string, subject: string) {
+  const url = new URL('https://mail.google.com/mail/');
+  url.searchParams.set('view', 'cm');
+  url.searchParams.set('fs', '1');
+  url.searchParams.set('to', email);
+  url.searchParams.set('su', subject);
+  return url.toString();
+}
+
 export function propertyMessage(property: Property) {
   return `Hola, MAB REAL ESTATE RD. Me interesa la propiedad "${property.title}" (${property.reference}). ¿Podrían orientarme?`;
 }
