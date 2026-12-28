@@ -37,6 +37,7 @@ export interface Property {
   bathrooms?: number | string;
   parking?: number | string;
   image: string;
+  socialImage?: string;
   gallery: string[];
   description: string;
   amenities: string[];

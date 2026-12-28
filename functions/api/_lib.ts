@@ -84,6 +84,7 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
   const title = typeof value.title === 'string' ? value.title.trim() : '';
   const reference = typeof value.reference === 'string' ? value.reference.trim() : '';
   const image = value.image;
+  const socialImage = value.socialImage;
   const price = value.price;
   const area = value.area;
   const areaText = typeof area === 'string' ? area.trim() : '';
@@ -145,6 +146,7 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     || advisorEmail.length > 254
     || (advisorEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(advisorEmail))
     || !isImageUrl(image)
+    || (socialImage !== undefined && socialImage !== null && !isImageUrl(socialImage))
     || !Array.isArray(gallery)
     || gallery.length > 20
     || !gallery.every(isImageUrl)
@@ -171,6 +173,7 @@ export function parseProperty(value: unknown, id: string, ownerEmail?: string): 
     ...(optionalQuantity(value.bathrooms) !== undefined && { bathrooms: optionalQuantity(value.bathrooms) }),
     ...(optionalQuantity(value.parking) !== undefined && { parking: optionalQuantity(value.parking) }),
     image,
+    ...(isImageUrl(socialImage) && { socialImage }),
     gallery: gallery.filter((item): item is string => isImageUrl(item)),
     description: optionalString(value.description).slice(0, 5000),
     amenities: amenities.map((item) => String(item).trim()).filter(Boolean),

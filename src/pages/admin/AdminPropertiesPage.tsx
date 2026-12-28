@@ -43,6 +43,51 @@ async function responseError(response: Response) {
   return body?.error ?? `La solicitud falló (${response.status}).`;
 }
 
+async function uploadPropertyShareImage(imageUrl: string) {
+  const sourceUrl = new URL(imageUrl, window.location.href);
+  const image = new Image();
+  if (sourceUrl.origin !== window.location.origin) image.crossOrigin = 'anonymous';
+  image.src = sourceUrl.toString();
+  try {
+    await image.decode();
+  } catch {
+    throw new Error('No se pudo preparar la portada para compartir. Verifica que la imagen se pueda cargar públicamente.');
+  }
+
+  const width = 1200;
+  const height = 630;
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('No se pudo preparar la portada para compartir.');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, width, height);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+
+  let blob: Blob | null = null;
+  for (const quality of [0.82, 0.74, 0.66, 0.58, 0.5, 0.42]) {
+    blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (blob && blob.size <= 550 * 1024) break;
+  }
+  if (!blob || blob.size > 550 * 1024) {
+    throw new Error('No se pudo reducir la portada al tamaño necesario para compartirla.');
+  }
+
+  const body = new FormData();
+  body.set('file', new File([blob], 'property-share.jpg', { type: 'image/jpeg' }));
+  const response = await fetch('/api/admin/media', { method: 'POST', body });
+  if (!response.ok) throw new Error(await responseError(response));
+  const result = await response.json() as { url?: unknown };
+  if (typeof result.url !== 'string' || !result.url.startsWith('/api/media/')) {
+    throw new Error('El servidor no devolvió una ruta de portada válida.');
+  }
+  return result.url;
+}
+
 export function AdminPropertiesPage() {
   const session = useAdminSession();
   const { siteContent } = useCatalog();
@@ -210,13 +255,22 @@ export function AdminPropertiesPage() {
       setError('Sube o selecciona una imagen principal antes de guardar la propiedad.');
       return;
     }
+    if (payload.gallery.length > 20) {
+      setError('La galería admite un máximo de 20 imágenes.');
+      return;
+    }
 
     setSaving(true);
     try {
+      const currentProperty = properties.find((property) => property.id === form.id);
+      const socialImage = !form.socialImage || currentProperty?.image !== form.image
+        ? await uploadPropertyShareImage(form.image)
+        : form.socialImage;
+      const completePayload = { ...payload, socialImage };
       const response = await fetch(form.id ? `/api/admin/properties/${encodeURIComponent(form.id)}` : '/api/admin/properties', {
         method: form.id ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(completePayload),
       });
       if (!response.ok) throw new Error(await responseError(response));
       setNotice(form.id ? 'Cambios guardados.' : 'Propiedad creada.');
@@ -452,7 +506,7 @@ export function AdminPropertiesPage() {
               <div className="admin-field admin-field-wide">
                 <AdminImagePicker
                   images={imageOptions}
-                  label="Añadir imágenes a la galería"
+                  label="Añadir imágenes a la galería (máximo 20)"
                   multipleUpload
                   onSelect={addGalleryImage}
                   onRemoveSelectedImage={removeGalleryImage}

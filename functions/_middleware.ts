@@ -176,7 +176,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
       const property = (await readPropertyRows(env.DB, 'published')).find((item) => item.slug === propertySlug);
       if (property) {
         const propertyUrl = new URL(`/propiedades/${encodeURIComponent(property.slug)}`, canonicalSiteUrl).toString();
-        const imageUrl = new URL(property.image, requestUrl.origin).toString();
+        const imageUrl = new URL(property.socialImage ?? property.image, requestUrl.origin).toString();
         const description = [property.type, property.location, property.province, property.description]
           .filter(Boolean)
           .join('. ')
@@ -198,6 +198,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
     <meta property="og:title" content="${escapeHtml(title)}">
     <meta property="og:description" content="${escapeHtml(description)}">
     <meta property="og:image" content="${escapeHtml(imageUrl)}">
+    <meta property="og:image:secure_url" content="${escapeHtml(imageUrl)}">
+    ${property.socialImage ? '<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ''}
     <meta property="og:image:alt" content="${escapeHtml(property.title)}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escapeHtml(title)}">
